@@ -161,40 +161,67 @@ def telegram(text):
     print(msg, file=sys.stderr); TG_ERRORS.append(msg); return False
 
 
-# ---------------- account tracking (all-in 1:2 on premium) ----------------
+# ---------------- account tracking: loss ladder (1:2 on premium) ----------------
 ACCOUNT = os.path.join(os.path.dirname(__file__), "docs", "account.json")
-START_BAL = float(os.environ.get("P4_START_BALANCE", "7500"))
+LADDER = [float(x) for x in os.environ.get("P4_LADDER", "10000,20000,35000,50000,70000").split(",")]
 STOP_PCT, TGT_PCT, LOT = 0.25, 0.50, 65
 
+def fresh_account(offset=0):
+    return dict(plan="ladder", ladder=LADDER, level=0, total=0, trade_no=0, open=None, history=[], tg_offset=offset)
+
 def load_account():
-    try: return json.load(open(ACCOUNT))
-    except Exception:
-        return dict(start=START_BAL, balance=START_BAL, trade_no=0, open=None, history=[], tg_offset=0)
+    try: a = json.load(open(ACCOUNT))
+    except Exception: return fresh_account()
+    if a.get("plan") != "ladder":            # old all-in account -> switch to the ladder
+        a = fresh_account(a.get("tg_offset", 0)); a["migrated"] = True
+    a["ladder"] = LADDER
+    return a
 
 def save_account(a):
     os.makedirs(os.path.dirname(ACCOUNT), exist_ok=True)
     json.dump(a, open(ACCOUNT, "w"), indent=1)
 
-def plan(balance):
-    lots, prem = 1, balance / LOT
-    while prem > 160 and lots < 10: lots += 1; prem = balance / (LOT * lots)
+def plan(spend):
+    lots, prem = 1, spend / LOT
+    while prem > 160 and lots < 10: lots += 1; prem = spend / (LOT * lots)
     return lots, prem
 
-def rs(x): return "₹" + f"{x:,.0f}"
+def rs(x): return ("-" if x < 0 else "") + "₹" + f"{abs(x):,.0f}"
+def spend_now(a): return a["ladder"][a["level"]]
+def step_txt(a): return f'step {a["level"]+1} of {len(a["ladder"])}'
+def ladder_txt(a): return " → ".join(f"{x/1000:g}k" for x in a["ladder"])
+
+def next_line(a):
+    sp = spend_now(a); lots, prem = plan(sp)
+    return (f'Next trade: {rs(sp)} ({step_txt(a)}) → {lots} lot{"s" if lots > 1 else ""} at premium ≈ ₹{prem:.0f}\n'
+            f'Total P&L so far: {rs(a["total"])}')
+
+def expiry_hint():
+    wd = dt.datetime.now(IST).weekday()
+    return "next week's expiry (Mon/Tue rule)" if wd in (0, 1) else "this week's expiry"
 
 def entry_message(e, a):
     up = e["side"] == "CALL"
-    bal = a["balance"]; lots, prem = plan(bal)
+    sp = spend_now(a); lots, prem = plan(sp)
     kind = "CE" if up else "PE"
     move = "higher" if up else "lower"
     return (f'{"🟢" if up else "🔴"} POWER-4 TRADE #{a["trade_no"]} — BUY {e["side"]}\n'
-            f'Account: {rs(bal)} → spend it all\n'
-            f'Buy {lots} lot{"s" if lots > 1 else ""} ({lots*LOT} qty) of a NIFTY {kind} priced about ₹{prem:.0f}\n'
+            f'Ladder {step_txt(a)} ({ladder_txt(a)}): spend {rs(sp)}\n'
+            f'Buy {lots} lot{"s" if lots > 1 else ""} ({lots*LOT} qty) of a NIFTY {kind} priced about ₹{prem:.0f}, {expiry_hint()}\n'
             f'(start at {e["strike"]:,} {kind}, move to {move} strikes until the premium ≈ ₹{prem:.0f})\n'
-            f'1:2 rule on the price you pay (P): stop = 0.75 × P · target = 1.5 × P\n'
-            f'   e.g. buy at ₹{prem:.0f} → stop ₹{prem*0.75:.0f} · target ₹{prem*1.5:.0f}\n'
+            f'1:2 rule: stop ₹{prem*0.75:.0f} (−{rs(sp*STOP_PCT)}) · target ₹{prem*1.5:.0f} (+{rs(sp*TGT_PCT)})\n'
             f'Backup Nifty levels: stop {e["sl"]:,} · target {e["tg"]:,} · exit by 3:15 PM\n'
             f'After you exit, reply: /result BUY SELL  (e.g. /result {prem:.0f} {prem*1.5:.0f})')
+
+def settle(a, h, pnl):
+    """Record a closed trade's P&L and move the ladder: win -> step 1, loss -> next step (after the last step -> step 1)."""
+    old = h.get("pnl", 0)
+    h["pnl"] = round(pnl); a["total"] = round(a["total"] - old + pnl)
+    lv = h["level"]
+    if pnl > 0: a["level"] = 0; note = "Win → back to step 1."
+    elif lv >= len(a["ladder"]) - 1: a["level"] = 0; note = "Last step lost → ladder finished, back to step 1."
+    else: a["level"] = lv + 1; note = f"Loss → move up to step {lv+2}."
+    return note
 
 def apply_exit(e, a):
     """Estimate the result from Power-4's exit (target = +50%, stop = -25%, 3:15 = proportional)."""
@@ -203,24 +230,27 @@ def apply_exit(e, a):
     if e["kind"] == "TARGET": pct = TGT_PCT
     elif e["kind"] == "STOP": pct = -STOP_PCT
     else: pct = max(-STOP_PCT, min(TGT_PCT, STOP_PCT * (e["pts"] / o["atr"]) if o.get("atr") else 0))
-    before = o["balance_before"]; after = round(before * (1 + pct))
-    a["balance"] = after
-    a["history"].append(dict(no=o["no"], day=e["day"], side=o["side"], before=before, after=after, kind=e["kind"], estimated=True))
-    a["open"] = None
-    return pct, before, after
+    act = o.get("actual")
+    if act: pct = act["sell"] / act["buy"] - 1
+    h = dict(no=o["no"], day=e["day"], side=o["side"], spend=o["spend"], level=o["level"], kind=e["kind"], estimated=not act)
+    a["history"].append(h); a["open"] = None
+    note = settle(a, h, o["spend"] * pct)
+    return pct, h, note
 
 def exit_message(e, res, a):
-    pct, before, after = res
+    pct, h, note = res
     head = {"TARGET": "✅ POWER-4 TARGET HIT", "STOP": "⛔ POWER-4 STOP HIT", "TIME": "⏰ POWER-4 3:15 PM EXIT"}[e["kind"]]
-    tail = " Done for today." if e["kind"] == "STOP" else ""
-    lots, prem = plan(after)
-    return (f'{head} — trade #{a["history"][-1]["no"]} ({e["side"]}). Exit now.{tail}\n'
-            f'Estimated balance: {rs(before)} → {rs(after)} ({pct*100:+.0f}%)\n'
-            f'Next trade amount: {rs(after)} (premium ≈ ₹{prem:.0f} for {lots} lot{"s" if lots > 1 else ""})\n'
+    tail = " Done for today." if h["pnl"] <= 0 else ""
+    return (f'{head} — trade #{h["no"]} ({e["side"]}). Exit now.{tail}\n'
+            f'{"Estimated r" if h["estimated"] else "R"}esult: {rs(h["spend"])} → {pct*100:+.0f}% = {rs(h["pnl"])}. {note}\n'
+            f'{next_line(a)}\n'
             f'Reply /result BUY SELL with your real prices to correct it.')
 
+HELP = ("Commands:\n/result BUY SELL – your real prices after a trade\n/balance – ladder step, next amount, total P&L\n"
+        "/setstep 2 – jump to a ladder step (1–5)\n/reset – back to step 1, P&L to zero")
+
 def poll_commands(a):
-    """Read replies sent to the bot: /result BUY SELL, /balance, /setbalance N, /reset."""
+    """Read replies sent to the bot: /result BUY SELL, /balance, /setstep N, /reset."""
     tok = (os.environ.get("TELEGRAM_TOKEN") or "").strip()
     chat = (os.environ.get("TELEGRAM_CHAT_ID") or "").strip()
     if tok.lower().startswith("bot") and ":" in tok[3:]: tok = tok[3:]
@@ -243,29 +273,28 @@ def poll_commands(a):
                 if buy <= 0 or sell < 0: raise ValueError
                 if a.get("open"):
                     a["open"]["actual"] = dict(buy=buy, sell=sell)
-                    telegram(f"Noted for the open trade #{a['open']['no']}: bought ₹{buy:g}, sold ₹{sell:g}. Balance updates when the trade closes.")
+                    telegram(f"Noted for the open trade #{a['open']['no']}: bought ₹{buy:g}, sold ₹{sell:g}. The ladder updates when the trade closes.")
                     continue
                 if not a["history"]:
                     telegram("No finished trade to update yet."); continue
                 h = a["history"][-1]
-                h["after"] = round(h["before"] * sell / buy); h["estimated"] = False; h["buy"] = buy; h["sell"] = sell
-                a["balance"] = h["after"]
-                lots, prem = plan(a["balance"])
-                telegram(f"✔ Trade #{h['no']} updated: {rs(h['before'])} → {rs(h['after'])} ({(sell/buy-1)*100:+.0f}%).\nNext trade amount: {rs(a['balance'])} (premium ≈ ₹{prem:.0f} for {lots} lot).")
-            elif cmd == "/balance":
-                lots, prem = plan(a["balance"])
-                wins = sum(1 for h in a["history"] if h["after"] > h["before"])
-                telegram(f"Balance {rs(a['balance'])} (started {rs(a['start'])}, {len(a['history'])} trades, {wins} wins).\nNext trade: {rs(a['balance'])} → premium ≈ ₹{prem:.0f} for {lots} lot.")
-            elif cmd == "/setbalance" and len(parts) >= 2:
-                a["balance"] = float(parts[1]); telegram(f"Balance set to {rs(a['balance'])}.")
+                h.update(estimated=False, buy=buy, sell=sell)
+                note = settle(a, h, h["spend"] * (sell / buy - 1))
+                telegram(f"✔ Trade #{h['no']} updated: {rs(h['spend'])} → {(sell/buy-1)*100:+.0f}% = {rs(h['pnl'])}. {note}\n{next_line(a)}")
+            elif cmd in ("/balance", "/status"):
+                wins = sum(1 for h in a["history"] if h.get("pnl", 0) > 0)
+                telegram(f"Ladder {ladder_txt(a)}\n{len(a['history'])} trades, {wins} wins.\n{next_line(a)}")
+            elif cmd == "/setstep" and len(parts) >= 2:
+                n = int(parts[1])
+                if not 1 <= n <= len(a["ladder"]): raise ValueError
+                a["level"] = n - 1; telegram(f"Ladder set to {step_txt(a)}.\n{next_line(a)}")
             elif cmd == "/reset":
-                b = float(parts[1]) if len(parts) > 1 else START_BAL
-                a.update(start=b, balance=b, trade_no=0, open=None, history=[])
-                telegram(f"Account reset to {rs(b)}. Next signal will be trade #1.")
+                off = a.get("tg_offset", 0); a.clear(); a.update(fresh_account(off))
+                telegram(f"Ladder reset. {next_line(a)}")
             elif cmd in ("/start", "/help"):
-                telegram("Commands:\n/result BUY SELL – your real prices after a trade\n/balance – current balance and next trade size\n/setbalance 8000 – set the balance\n/reset 7500 – start again")
+                telegram(HELP)
         except ValueError:
-            telegram("Couldn't read that. Example: /result 115 172")
+            telegram("Couldn't read that. Examples: /result 115 172 · /setstep 2")
 
 def message(e):
     if e["kind"] == "ENTRY":
@@ -289,20 +318,20 @@ def main():
     sent = set(old.get("sent_ids", []))
     today = dt.datetime.now(IST).strftime("%Y-%m-%d")
     acct = load_account()
+    if acct.pop("migrated", False):
+        telegram("🔄 Power-4 bot updated to your LADDER plan (1:2 on premium):\n"
+                 f"{ladder_txt(acct)} — move up one step after each loss, back to ₹10k after a win; "
+                 "after a loss at ₹70k, back to ₹10k.\nStop −25% · target +50% of the premium · one loss = done for the day.\n"
+                 f"{next_line(acct)}\n\n{HELP}")
     poll_commands(acct)
     for e in events:
         if e["day"] == today and e["id"] not in sent and now - (e["t"] + 900) < 45 * 60:
             if e["kind"] == "ENTRY":
                 acct["trade_no"] += 1
-                acct["open"] = dict(no=acct["trade_no"], side=e["side"], balance_before=acct["balance"], atr=e["atr"], day=e["day"])
+                acct["open"] = dict(no=acct["trade_no"], side=e["side"], spend=spend_now(acct), level=acct["level"], atr=e["atr"], day=e["day"])
                 telegram(entry_message(e, acct))
             elif acct.get("open"):
-                actual = acct["open"].get("actual")
-                res = apply_exit(e, acct)
-                if actual:
-                    h = acct["history"][-1]; h["after"] = round(h["before"] * actual["sell"] / actual["buy"]); h["estimated"] = False
-                    acct["balance"] = h["after"]; res = (actual["sell"]/actual["buy"] - 1, h["before"], h["after"])
-                telegram(exit_message(e, res, acct))
+                telegram(exit_message(e, apply_exit(e, acct), acct))
             else:
                 telegram(message(e))
             sent.add(e["id"])

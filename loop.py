@@ -9,7 +9,7 @@ GitHub's own 5-minute schedule is often hours late, so this script runs one long
     (workflow_dispatch with GITHUB_TOKEN), so the chain continues day after day.
 """
 import os, sys, time, json, subprocess, urllib.request, datetime as dt
-import power4
+import power4, importlib
 
 IST = power4.IST
 JOB_LIMIT = 5 * 3600 + 40 * 60           # hand over before GitHub's 6 h limit
@@ -61,6 +61,8 @@ def main():
         t = now()
         if in_session(t):
             try:
+                git("pull", "--rebase", "-q", "origin", "main")   # pick up code updates without a restart
+                importlib.reload(power4)
                 power4.main()
                 save_status()
             except SystemExit as e:
