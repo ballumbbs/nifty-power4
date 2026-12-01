@@ -1,18 +1,16 @@
 {
- "start": 7500.0,
- "balance": 11250,
- "trade_no": 1,
- "open": null,
- "history": [
-  {
-   "no": 1,
-   "day": "2026-11-30",
-   "side": "CALL",
-   "before": 7500.0,
-   "after": 11250,
-   "kind": "TARGET",
-   "estimated": true
-  }
+ "plan": "ladder",
+ "ladder": [
+  10000.0,
+  20000.0,
+  35000.0,
+  50000.0,
+  70000.0
  ],
+ "level": 0,
+ "total": 0,
+ "trade_no": 0,
+ "open": null,
+ "history": [],
  "tg_offset": 572477079
 }
