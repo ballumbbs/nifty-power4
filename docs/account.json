@@ -1,16 +1,4 @@
 {
- "plan": "ladder",
- "ladder": [
-  10000.0,
-  20000.0,
-  35000.0,
-  50000.0,
-  70000.0
- ],
- "level": 0,
- "total": 0,
- "trade_no": 0,
- "open": null,
- "history": [],
+ "plan": "alerts",
  "tg_offset": 572477079
 }
