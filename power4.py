@@ -296,17 +296,22 @@ def poll_commands(a):
         except ValueError:
             telegram("Couldn't read that. Examples: /result 115 172 · /setstep 2")
 
+ALERT_ONLY = (os.environ.get("P4_ALERT_ONLY", "1").strip() != "0")
+
 def message(e):
+    up = e.get("side") == "CALL"
     if e["kind"] == "ENTRY":
-        up = e["side"] == "CALL"
-        return ("🟢 POWER-4: BUY NIFTY %s CE (ATM)" if up else "🔴 POWER-4: BUY NIFTY %s PE (ATM)") % f'{e["strike"]:,}' + \
-               f'\nSignal candle {e["hm"]} closed at {e["price"]:,}' + \
-               f'\nStop if Nifty {"falls to" if up else "rises to"} {e["sl"]:,}\nTarget {e["tg"]:,} (ATR {e["atr"]})\nExit by 3:15 PM · nearest weekly expiry'
+        kind = "CE" if up else "PE"
+        return (f'{"🟢" if up else "🔴"} POWER-4: BUY NIFTY {e["strike"]:,} {kind} (ATM)\n'
+                f'All 4 checks met on the {e["hm"]} candle (Nifty {e["price"]:,})\n'
+                f'Stop if Nifty {"falls to" if up else "rises to"} {e["sl"]:,} · target {e["tg"]:,}\n'
+                f'Option 1:2 rule: stop −25% · target +50% of the premium you pay\n'
+                f'Exit by 3:15 PM · {expiry_hint()}')
     if e["kind"] == "TARGET":
         return f'✅ POWER-4: TARGET HIT on {e["side"]} at {e["price"]:,} (+{e["pts"]} pts). Exit your option.'
     if e["kind"] == "STOP":
         return f'⛔ POWER-4: STOP HIT on {e["side"]} at {e["price"]:,} ({e["pts"]} pts). Exit now — done for today.'
-    return f'⏰ POWER-4: 3:15 PM exit for {e["side"]} at {e["price"]:,} ({e["pts"]:+} pts).'
+    return f'⏰ POWER-4: 3:15 PM exit for {e["side"]} at {e["price"]:,} ({e["pts"]:+} pts). Exit your option.'
 
 def main():
     now = int(time.time())
@@ -317,25 +322,36 @@ def main():
     except Exception: pass
     sent = set(old.get("sent_ids", []))
     today = dt.datetime.now(IST).strftime("%Y-%m-%d")
-    acct = load_account()
-    if acct.pop("migrated", False):
-        telegram("🔄 Power-4 bot updated to your LADDER plan (1:2 on premium):\n"
-                 f"{ladder_txt(acct)} — move up one step after each loss, back to ₹10k after a win; "
-                 "after a loss at ₹70k, back to ₹10k.\nStop −25% · target +50% of the premium · one loss = done for the day.\n"
-                 f"{next_line(acct)}\n\n{HELP}")
-    poll_commands(acct)
-    for e in events:
-        if e["day"] == today and e["id"] not in sent and now - (e["t"] + 900) < 45 * 60:
-            if e["kind"] == "ENTRY":
-                acct["trade_no"] += 1
-                acct["open"] = dict(no=acct["trade_no"], side=e["side"], spend=spend_now(acct), level=acct["level"], atr=e["atr"], day=e["day"])
-                telegram(entry_message(e, acct))
-            elif acct.get("open"):
-                telegram(exit_message(e, apply_exit(e, acct), acct))
-            else:
-                telegram(message(e))
-            sent.add(e["id"])
-    save_account(acct)
+    if ALERT_ONLY:
+        st = {}
+        try: st = json.load(open(ACCOUNT))
+        except Exception: pass
+        if st.get("plan") != "alerts":
+            telegram("🔄 Power-4 bot set to ALERTS ONLY.\nYou'll get: BUY CALL/PUT when all 4 checks are met, then TARGET / STOP / 3:15 PM exit.\nNo trade amounts or ladder.")
+            save_account(dict(plan="alerts", tg_offset=st.get("tg_offset", 0)))
+        for e in events:
+            if e["day"] == today and e["id"] not in sent and now - (e["t"] + 900) < 45 * 60:
+                telegram(message(e)); sent.add(e["id"])
+    else:
+     acct = load_account()
+     if acct.pop("migrated", False):
+         telegram("🔄 Power-4 bot updated to your LADDER plan (1:2 on premium):\n"
+                  f"{ladder_txt(acct)} — move up one step after each loss, back to ₹10k after a win; "
+                  "after a loss at ₹70k, back to ₹10k.\nStop −25% · target +50% of the premium · one loss = done for the day.\n"
+                  f"{next_line(acct)}\n\n{HELP}")
+     poll_commands(acct)
+     for e in events:
+         if e["day"] == today and e["id"] not in sent and now - (e["t"] + 900) < 45 * 60:
+             if e["kind"] == "ENTRY":
+                 acct["trade_no"] += 1
+                 acct["open"] = dict(no=acct["trade_no"], side=e["side"], spend=spend_now(acct), level=acct["level"], atr=e["atr"], day=e["day"])
+                 telegram(entry_message(e, acct))
+             elif acct.get("open"):
+                 telegram(exit_message(e, apply_exit(e, acct), acct))
+             else:
+                 telegram(message(e))
+             sent.add(e["id"])
+     save_account(acct)
     status = dict(updated=dt.datetime.now(IST).strftime("%Y-%m-%d %H:%M IST"), snapshot=snap,
                   events=[e for e in events if e["day"] == (snap or {}).get("day")], sent_ids=sorted(sent)[-200:])
     os.makedirs(os.path.dirname(STATUS), exist_ok=True)
