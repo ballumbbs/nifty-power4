@@ -1,28 +1,28 @@
 {
- "updated": "2026-12-02 13:25 IST",
+ "updated": "2026-12-02 13:30 IST",
  "snapshot": {
-  "t": 1796196600,
+  "t": 1796197500,
   "day": "2026-12-02",
-  "hm": "13:00",
-  "close": 25639.5,
-  "ema20": 25669.19,
-  "ema50": 25759.52,
-  "rsi": 41.3,
-  "rsi_rising": true,
-  "atr": 45.8,
-  "bees": 293.0,
-  "bees_vwap": 292.65,
+  "hm": "13:15",
+  "close": 25627.3,
+  "ema20": 25665.2,
+  "ema50": 25754.33,
+  "rsi": 39.9,
+  "rsi_rising": false,
+  "atr": 44.9,
+  "bees": 292.98,
+  "bees_vwap": 292.66,
   "or_high": 25808.94921875,
   "or_low": 25654.599609375,
   "trend": "DOWN",
-  "rsi_state": "NEUTRAL",
+  "rsi_state": "BEAR",
   "vwap_state": "ABOVE",
   "or_state": "BROKEN DOWN",
   "in_window": true,
-  "dir": -1,
-  "sl": 25655,
-  "tg": 25508,
-  "locked": false
+  "dir": 0,
+  "sl": null,
+  "tg": null,
+  "locked": true
  },
  "events": [
   {
@@ -37,6 +37,16 @@
    "sl": 25655,
    "tg": 25508,
    "atr": 49.1
+  },
+  {
+   "id": "1796197500-STOP",
+   "t": 1796197500,
+   "day": "2026-12-02",
+   "hm": "13:15",
+   "kind": "STOP",
+   "side": "PUT",
+   "price": 25655.3,
+   "pts": -49.1
   }
  ],
  "sent_ids": [
@@ -47,6 +57,7 @@
   "1795771800-TARGET",
   "1796016600-CALL",
   "1796031000-TARGET",
-  "1796191200-PUT"
+  "1796191200-PUT",
+  "1796197500-STOP"
  ]
 }
