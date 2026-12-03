@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-03 15:30 IST",
+ "updated": "2026-12-03 15:35 IST",
  "snapshot": {
   "t": 1796291100,
   "day": "2026-12-03",
@@ -11,7 +11,7 @@
   "rsi_rising": false,
   "atr": 45.1,
   "bees": 292.8,
-  "bees_vwap": 292.66,
+  "bees_vwap": 292.6,
   "or_high": 25819.849609375,
   "or_low": 25723.19921875,
   "trend": "MIXED",
