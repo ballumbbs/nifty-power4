@@ -1,0 +1,49 @@
+name: Silver Mini Power-4 alerts
+
+on:
+  # Starts (or restarts) the all-day loop. Pushing a change to the bot also starts it.
+  schedule:
+    - cron: "35 3 * * 1-5"     # 09:05 IST, Mon-Fri (backup restart; GitHub may run it late)
+  push:
+    branches: [main]
+    paths: ["silver_loop.py", "silver_power4.py", ".github/workflows/silver-power4.yml"]
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "loop = keep checking all session (normal), run = one check, test = Telegram test, demo = replay last day's alerts"
+        default: loop
+        type: choice
+        options: [loop, run, test, demo]
+
+permissions:
+  contents: write
+  actions: write
+
+concurrency:
+  group: silver-power4-${{ github.event.inputs.mode || 'loop' }}
+  cancel-in-progress: false
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 355
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Run Silver Power-4
+        env:
+          TELEGRAM_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          SP4_MCX_FACTOR: ${{ vars.SP4_MCX_FACTOR || '1.0' }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          git config user.name "silver-power4-bot"
+          git config user.email "power4-bot@users.noreply.github.com"
+          case "${{ github.event.inputs.mode || 'loop' }}" in
+            test) python silver_power4.py test ;;
+            demo) python silver_power4.py demo ;;
+            run)  python silver_power4.py && python -c "import silver_loop; silver_loop.save_status()" ;;
+            *)    python silver_loop.py ;;
+          esac

@@ -50,3 +50,26 @@ Run it again with mode `run` to fill the website with the latest data.
 - It doesn't know NSE holidays or shifted expiry days; it simply finds no new candles on holidays.
 - GitHub pauses scheduled workflows in repos with no activity for 60 days; the bot's own status
   commits normally keep it active, but re-enable it from the Actions tab if it ever stops.
+
+---
+
+# MCX Silver Mini Power-4 (second bot in this repo)
+
+Same Power-4 rules, applied to silver during MCX hours. Uses the **same Telegram bot and secrets** — nothing new to set up.
+
+**Rules (15-min):** close > EMA 20 > EMA 50 · RSI 14 between 55 and 70 and rising · price above today's VWAP ·
+close above the 9:00 AM candle's high (puts: mirror image). Entries 9:15 AM – 10:30 PM, stop 1 × ATR(14),
+target 2 × ATR, exit by 11:15 PM. One losing trade ends the day.
+
+**Data:** Yahoo has no MCX prices, so the bot builds a rupee silver price from COMEX silver futures (`SI=F`, with its own
+volume for VWAP) × USD/INR (`USDINR=X`) × 32.15 oz/kg. MCX Silver Mini moves with this closely, but the rupee level is
+a little different (import duty, contract month). That's why alerts give stop and target as **₹ per kg from your entry
+price on Groww**, and tell you to buy the ATM strike nearest to the Silver Mini futures price.
+
+Optional variable `SP4_MCX_FACTOR` (Settings → Secrets and variables → Actions → Variables): MCX price ÷ the bot's
+"Silver ≈" price, e.g. `1.06`, to make the ₹ numbers line up better with Groww.
+
+- Files: `silver_power4.py`, `silver_loop.py`, `.github/workflows/silver-power4.yml`, `docs/silver/`
+- Website: `https://<your-username>.github.io/<repo-name>/silver/`
+- Test: Actions → **Silver Mini Power-4 alerts** → Run workflow → `test` (or `demo` to replay the last day)
+- Doesn't know MCX holidays; on those days it simply sends nothing useful — check the chart before entering.
