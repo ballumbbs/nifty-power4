@@ -66,8 +66,9 @@ volume for VWAP) × USD/INR (`USDINR=X`) × 32.15 oz/kg. MCX Silver Mini moves w
 a little different (import duty, contract month). That's why alerts give stop and target as **₹ per kg from your entry
 price on Groww**, and tell you to buy the ATM strike nearest to the Silver Mini futures price.
 
-Optional variable `SP4_MCX_FACTOR` (Settings → Secrets and variables → Actions → Variables): MCX price ÷ the bot's
-"Silver ≈" price, e.g. `1.06`, to make the ₹ numbers line up better with Groww.
+The bot multiplies by a calibration factor (1.186, set on 3 Dec 2026 from the Silver Mini Feb future) so its ₹ numbers
+match Groww. If they drift apart, set the repo variable `SP4_MCX_FACTOR` (Settings → Secrets and variables → Actions →
+Variables) to: current factor × Groww Silver Mini price ÷ the bot's "Silver Mini ≈" price.
 
 - Files: `silver_power4.py`, `silver_loop.py`, `.github/workflows/silver-power4.yml`, `docs/silver/`
 - Website: `https://<your-username>.github.io/<repo-name>/silver/`

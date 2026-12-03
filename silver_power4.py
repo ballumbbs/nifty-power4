@@ -19,7 +19,10 @@ from power4 import ema, rsi, atr, yahoo, telegram, TG_ERRORS, IST
 
 METAL = os.environ.get("SP4_SYMBOL", "SI=F")
 FX = os.environ.get("SP4_FX", "USDINR=X")
-FACTOR = float(os.environ.get("SP4_MCX_FACTOR", "1.0"))   # optional: MCX price / (COMEX x USDINR x 32.15)
+# MCX Silver Mini price / (COMEX x USDINR x 32.15). Calibrated 3 Dec 2026: Silver Mini Feb Fut 164,180 / 138,438 = 1.186.
+# Override with the repo variable SP4_MCX_FACTOR if Groww's price drifts away from the bot's.
+_f = (os.environ.get("SP4_MCX_FACTOR") or "").strip()
+FACTOR = float(_f) if _f and _f != "1.0" else 1.186
 OZ_PER_KG = 32.1507
 RSI_MAX = 70
 DAY_START = 9 * 60                # MCX opens 9:00 IST
@@ -119,7 +122,7 @@ def message(e):
                 f'Stop if Silver Mini {"falls" if up else "rises"} {rs(e["atr"])}/kg from where you enter · '
                 f'target {rs(2 * e["atr"])}/kg {"up" if up else "down"} (1:2)\n'
                 f'Option 1:2 rule: stop −25% · target +50% of the premium you pay\n'
-                f'Exit by 11:15 PM. (Silver ≈ {rs(e["price"])}/kg from COMEX × USD/INR — use Groww\'s price for levels.)')
+                f'Exit by 11:15 PM. (Silver Mini ≈ {rs(e["price"])}/kg, estimated from COMEX × USD/INR — use Groww\'s price for levels.)')
     if e["kind"] == "TARGET":
         return f'✅ SILVER MINI POWER-4: TARGET HIT on {e["side"]} (+{rs(e["pts"])}/kg). Exit your option.'
     if e["kind"] == "STOP":
