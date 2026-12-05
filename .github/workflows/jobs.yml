@@ -1,0 +1,27 @@
+name: Job alerts to Telegram
+
+# The daily job search (a Claude scheduled task) writes jobs/latest.md and pushes it.
+# Each push of that file sends its text to the same Telegram chat as the Power-4 bot.
+on:
+  push:
+    branches: [main]
+    paths: ["jobs/latest.md"]
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+
+jobs:
+  send:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Send to Telegram
+        env:
+          TELEGRAM_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: python jobs/send_jobs.py
