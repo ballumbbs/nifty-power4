@@ -1,6 +1,6 @@
-🩺 New job openings – 5 Dec 2026
+🩺 New job openings – 7 Dec 2026
 
 Senior Resident
-• AIIMS Bibinagar, Telangana — Senior Resident (Non-Academic), Biochemistry (tenure basis; 4 posts in Biochemistry: 2 UR, 1 OBC, 1 SC; 63 SR/Senior Demonstrator posts in all) · Pay: Level 11, ₹67,700 + NPA · Last date: 30 days from Employment News publication (portals show 23 Dec 2026 – confirm on site); apply online · https://aiimsbibinagar.edu.in/pdf/SR%2063%20posts%20detailed%20Advt_%20Dec%202026_05122026.pdf
+• AIIMS Rajkot, Gujarat — Senior Resident (Non-DM/MCh), Biochemistry (tenure post; 3 posts: 2 UR, 1 OBC backlog; 98 SR posts in all) · Pay: Level 11 (7th CPC) + NPA and allowances · Last date: 11 Jan 2027, 4:00 PM (apply online) · Advt dated 1 Dec 2026, not in earlier alerts · https://www.aiimsrajkot.edu.in/api/files/AIIMS_RJT_SR_Rect_Advt04%20web.pdf
 
 Always confirm eligibility, documents and dates in the official notice before applying.
