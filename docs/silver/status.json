@@ -1,20 +1,20 @@
 {
- "updated": "2026-12-04 23:40 IST",
+ "updated": "2026-12-07 09:10 IST",
  "snapshot": {
-  "t": 1796406300,
+  "t": 1796408100,
   "day": "2026-12-04",
-  "hm": "23:15",
-  "close": 164028,
-  "ema20": 161660,
-  "ema50": 159597,
-  "rsi": 73.3,
+  "hm": "23:45",
+  "close": 163691,
+  "ema20": 162040,
+  "ema50": 159917,
+  "rsi": 69.7,
   "rsi_rising": false,
-  "atr": 990,
-  "vwap": 158490,
+  "atr": 958,
+  "vwap": 158690,
   "or_high": 158827,
   "or_low": 158367,
   "trend": "UP",
-  "rsi_state": "STRETCHED",
+  "rsi_state": "NEUTRAL",
   "vwap_state": "ABOVE",
   "or_state": "BROKEN UP",
   "in_window": false,
@@ -32,9 +32,9 @@
    "kind": "ENTRY",
    "side": "PUT",
    "price": 154127,
-   "sl": 154926,
-   "tg": 152529,
-   "atr": 799
+   "sl": 154930,
+   "tg": 152521,
+   "atr": 803
   },
   {
    "id": "S1796382900-STOP",
@@ -43,8 +43,8 @@
    "hm": "16:45",
    "kind": "STOP",
    "side": "PUT",
-   "price": 154926,
-   "pts": -799
+   "price": 154930,
+   "pts": -803
   }
  ],
  "sent_ids": [
