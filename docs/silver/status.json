@@ -1,27 +1,27 @@
 {
- "updated": "2026-12-08 10:50 IST",
+ "updated": "2026-12-08 10:55 IST",
  "snapshot": {
   "t": 1796706000,
   "day": "2026-12-08",
   "hm": "10:30",
-  "close": 162193,
-  "ema20": 161838,
-  "ema50": 161252,
-  "rsi": 56.2,
+  "close": 162440,
+  "ema20": 161861,
+  "ema50": 161261,
+  "rsi": 59.0,
   "rsi_rising": false,
-  "atr": 748,
-  "vwap": 162448,
+  "atr": 756,
+  "vwap": 162464,
   "or_high": 162692,
   "or_low": 162268,
   "trend": "UP",
   "rsi_state": "NEUTRAL",
   "vwap_state": "BELOW",
-  "or_state": "BROKEN DOWN",
+  "or_state": "INSIDE",
   "in_window": true,
-  "dir": 1,
-  "sl": 162081,
-  "tg": 164320,
-  "locked": false
+  "dir": 0,
+  "sl": null,
+  "tg": null,
+  "locked": true
  },
  "events": [
   {
@@ -35,6 +35,16 @@
    "sl": 162081,
    "tg": 164320,
    "atr": 746
+  },
+  {
+   "id": "S1796706000-STOP",
+   "t": 1796706000,
+   "day": "2026-12-08",
+   "hm": "10:30",
+   "kind": "STOP",
+   "side": "CALL",
+   "price": 162081,
+   "pts": -746
   }
  ],
  "sent_ids": [
@@ -43,6 +53,7 @@
   "S1796630400-CALL",
   "S1796635800-STOP",
   "S1796701500-CALL",
-  "S1796702400-STOP"
+  "S1796702400-STOP",
+  "S1796706000-STOP"
  ]
 }
