@@ -1,30 +1,44 @@
 {
- "updated": "2026-12-09 09:40 IST",
+ "updated": "2026-12-09 09:45 IST",
  "snapshot": {
-  "t": 1796787900,
+  "t": 1796788800,
   "day": "2026-12-09",
-  "hm": "09:15",
-  "close": 25984.2,
-  "ema20": 25978.31,
-  "ema50": 25912.23,
-  "rsi": 53.1,
+  "hm": "09:30",
+  "close": 26035.45,
+  "ema20": 25983.75,
+  "ema50": 25917.06,
+  "rsi": 60.1,
   "rsi_rising": true,
-  "atr": 48.4,
-  "bees": 296.7,
-  "bees_vwap": 296.33,
+  "atr": 50.2,
+  "bees": 297.13,
+  "bees_vwap": 296.5,
   "or_high": 25997.400390625,
   "or_low": 25913.30078125,
   "trend": "UP",
-  "rsi_state": "NEUTRAL",
+  "rsi_state": "BULL",
   "vwap_state": "ABOVE",
-  "or_state": "INSIDE",
-  "in_window": false,
-  "dir": 0,
-  "sl": null,
-  "tg": null,
+  "or_state": "BROKEN UP",
+  "in_window": true,
+  "dir": 1,
+  "sl": 25985,
+  "tg": 26136,
   "locked": false
  },
- "events": [],
+ "events": [
+  {
+   "id": "1796788800-CALL",
+   "t": 1796788800,
+   "day": "2026-12-09",
+   "hm": "09:30",
+   "kind": "ENTRY",
+   "side": "CALL",
+   "price": 26035.4,
+   "strike": 26050,
+   "sl": 25985,
+   "tg": 26136,
+   "atr": 50.2
+  }
+ ],
  "sent_ids": [
   "1795590900-STOP",
   "1795668300-CALL",
@@ -42,6 +56,7 @@
   "1796616000-CALL",
   "1796617800-STOP",
   "1796712300-CALL",
-  "1796715000-STOP"
+  "1796715000-STOP",
+  "1796788800-CALL"
  ]
 }
