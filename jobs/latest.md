@@ -1,6 +1,7 @@
-🩺 New job openings – 7 Dec 2026
+🩺 New job openings – 9 Dec 2026
 
 Senior Resident
-• AIIMS Rajkot, Gujarat — Senior Resident (Non-DM/MCh), Biochemistry (tenure post; 3 posts: 2 UR, 1 OBC backlog; 98 SR posts in all) · Pay: Level 11 (7th CPC) + NPA and allowances · Last date: 11 Jan 2027, 4:00 PM (apply online) · Advt dated 1 Dec 2026, not in earlier alerts · https://www.aiimsrajkot.edu.in/api/files/AIIMS_RJT_SR_Rect_Advt04%20web.pdf
+• ESIC Hospital, Gorimedu, Puducherry — Senior Resident, Biochemistry (Full-time, contract; 1 UR post) · Pay: Level 11, basic ₹67,700 + allowances · Last date / walk-in: 17 Dec 2026, document check 9–10 AM, interview 10 AM–4 PM · https://www.freejobalert.com/articles/esic-recruitment-2026-specialist-senior-resident-3088568 (portal, verify; official notice: esic.gov.in/recruitments, Advt No. 01/2026)
+• ANIIMS (Andaman & Nicobar Islands Institute of Medical Sciences), Port Blair — Senior Resident / Demonstrator, Biochemistry (Contract, 1 year, extendable up to 2 more years; 3 posts) · Pay: ₹1,45,000/month consolidated for MD/MS/DNB · Last date / walk-in: 30 Dec 2026 (apply by email) · https://andamannicobar.gov.in/admin-pannel/vacancy/1-897-Senior%20Resident%20Advertisement.pdf (portal, verify)
 
 Always confirm eligibility, documents and dates in the official notice before applying.
