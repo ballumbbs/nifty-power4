@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-11 18:15 IST",
+ "updated": "2026-12-11 18:20 IST",
  "snapshot": {
   "t": 1796992200,
   "day": "2026-12-11",
@@ -9,8 +9,8 @@
   "ema50": 154198,
   "rsi": 62.7,
   "rsi_rising": false,
-  "atr": 611,
-  "vwap": 153921,
+  "atr": 612,
+  "vwap": 153936,
   "or_high": 151665,
   "or_low": 151029,
   "trend": "UP",
