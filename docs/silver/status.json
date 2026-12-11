@@ -1,29 +1,42 @@
 {
- "updated": "2026-12-11 09:25 IST",
+ "updated": "2026-12-11 09:30 IST",
  "snapshot": {
-  "t": 1796959800,
+  "t": 1796960700,
   "day": "2026-12-11",
-  "hm": "09:00",
-  "close": 151064,
-  "ema20": 151869,
-  "ema50": 154211,
-  "rsi": 37.1,
+  "hm": "09:15",
+  "close": 150997,
+  "ema20": 151786,
+  "ema50": 154085,
+  "rsi": 36.6,
   "rsi_rising": false,
-  "atr": 864,
-  "vwap": 151253,
+  "atr": 826,
+  "vwap": 151213,
   "or_high": 151665,
   "or_low": 151029,
   "trend": "DOWN",
   "rsi_state": "BEAR",
   "vwap_state": "BELOW",
-  "or_state": "INSIDE",
-  "in_window": false,
-  "dir": 0,
-  "sl": null,
-  "tg": null,
+  "or_state": "BROKEN DOWN",
+  "in_window": true,
+  "dir": -1,
+  "sl": 151824,
+  "tg": 149345,
   "locked": false
  },
- "events": [],
+ "events": [
+  {
+   "id": "S1796960700-PUT",
+   "t": 1796960700,
+   "day": "2026-12-11",
+   "hm": "09:15",
+   "kind": "ENTRY",
+   "side": "PUT",
+   "price": 150997,
+   "sl": 151824,
+   "tg": 149345,
+   "atr": 826
+  }
+ ],
  "sent_ids": [
   "S1796373900-PUT",
   "S1796382900-STOP",
@@ -35,6 +48,7 @@
   "S1796796000-PUT",
   "S1796797800-PUT",
   "S1796801400-STOP",
-  "S1796874300-PUT"
+  "S1796874300-PUT",
+  "S1796960700-PUT"
  ]
 }
