@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-14 15:30 IST",
+ "updated": "2026-12-14 15:35 IST",
  "snapshot": {
   "t": 1797241500,
   "day": "2026-12-14",
@@ -11,7 +11,7 @@
   "rsi_rising": true,
   "atr": 39.1,
   "bees": 294.9,
-  "bees_vwap": 295.17,
+  "bees_vwap": 295.22,
   "or_high": 26045.05078125,
   "or_low": 25897.150390625,
   "trend": "UP",
