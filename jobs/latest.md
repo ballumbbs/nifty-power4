@@ -1,6 +1,6 @@
-🩺 New job openings – 14 December 2026
+🩺 New job openings – 15 December 2026
 
 Senior Resident
-• AIIMS Awantipora (Kashmir), recruitment run by AIIMS Jammu — Senior Resident, Biochemistry (Tenure, 2 posts: 1 UR, 1 OBC) · Pay: Level 11, ₹67,700 + allowances · Last date / walk-in: apply online by 25 Dec 2026, 5:00 PM; interview date to be announced · https://www.aiimsjammu.edu.in/wp-content/uploads/2026/12/SR-Advertisement.pdf (verify)
+• University College of Medical Sciences (UCMS) & GTB Hospital, Delhi — Senior Resident / Senior Demonstrator, Biochemistry (Ad hoc, 44 days; 4 posts, provisional) · Pay: Level 11, ₹67,700 basic (MD holders) · Last date / walk-in: online application 9–18 Dec 2026; Biochemistry walk-in reported for 16 Dec 2026, reporting 11:00 AM (date from portals, confirm in notice) · https://www.ucms.ac.in/administration/showcareers
 
 Always confirm eligibility, documents and dates in the official notice before applying.
