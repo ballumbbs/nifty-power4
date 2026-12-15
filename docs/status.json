@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-15 12:30 IST",
+ "updated": "2026-12-15 12:35 IST",
  "snapshot": {
   "t": 1797317100,
   "day": "2026-12-15",
@@ -49,5 +49,122 @@
   "1796892300-TARGET",
   "1796893200-PUT",
   "1796895900-TIME"
- ]
+ ],
+ "fast3": {
+  "announced": true,
+  "updated": "2026-12-15 12:35 IST",
+  "snapshot": {
+   "t": 1797318000,
+   "day": "2026-12-15",
+   "hm": "12:30",
+   "close": 25965.9,
+   "ema9": 25913.75,
+   "atr": 28.5,
+   "relvol": 0.97,
+   "bees": 296.02,
+   "bees_vwap": 295.58,
+   "vwap_state": "ABOVE",
+   "ema_state": "ABOVE",
+   "in_window": false,
+   "dir": 0,
+   "trades": 0,
+   "losses": 0,
+   "sl": null,
+   "tg": null
+  },
+  "events": [],
+  "sent_ids": [],
+  "history": [
+   {
+    "id": "F3-1796617500-STOP",
+    "day": "2026-12-07",
+    "hm": "09:55",
+    "side": "CALL",
+    "kind": "STOP",
+    "pts": -44.7
+   },
+   {
+    "id": "F3-1796705400-TARGET",
+    "day": "2026-12-08",
+    "hm": "10:20",
+    "side": "CALL",
+    "kind": "TARGET",
+    "pts": 74.4
+   },
+   {
+    "id": "F3-1796711100-STOP",
+    "day": "2026-12-08",
+    "hm": "11:55",
+    "side": "CALL",
+    "kind": "STOP",
+    "pts": -38.8
+   },
+   {
+    "id": "F3-1796795400-STOP",
+    "day": "2026-12-09",
+    "hm": "11:20",
+    "side": "PUT",
+    "kind": "STOP",
+    "pts": -41.7
+   },
+   {
+    "id": "F3-1796982300-TIME",
+    "day": "2026-12-11",
+    "hm": "15:15",
+    "side": "CALL",
+    "kind": "TIME",
+    "pts": 11.8
+   }
+  ],
+  "p4_history": [
+   {
+    "id": "1796364900-STOP",
+    "day": "2026-12-04",
+    "hm": "11:45",
+    "side": "CALL",
+    "kind": "STOP",
+    "pts": -70.4
+   },
+   {
+    "id": "1796617800-STOP",
+    "day": "2026-12-07",
+    "hm": "10:00",
+    "side": "CALL",
+    "kind": "STOP",
+    "pts": -54.2
+   },
+   {
+    "id": "1796715000-STOP",
+    "day": "2026-12-08",
+    "hm": "13:00",
+    "side": "CALL",
+    "kind": "STOP",
+    "pts": -49.3
+   },
+   {
+    "id": "1796789700-STOP",
+    "day": "2026-12-09",
+    "hm": "09:45",
+    "side": "CALL",
+    "kind": "STOP",
+    "pts": -50.2
+   },
+   {
+    "id": "1796892300-TARGET",
+    "day": "2026-12-10",
+    "hm": "14:15",
+    "side": "PUT",
+    "kind": "TARGET",
+    "pts": 81.7
+   },
+   {
+    "id": "1796895900-TIME",
+    "day": "2026-12-10",
+    "hm": "15:15",
+    "side": "PUT",
+    "kind": "TIME",
+    "pts": 41.0
+   }
+  ]
+ }
 }
