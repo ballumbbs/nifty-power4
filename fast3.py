@@ -252,6 +252,6 @@ def backtest(days="30d", send=True):
 if __name__ == "__main__":
     mode = sys.argv[1] if len(sys.argv) > 1 else "backtest"
     if mode == "backtest":
-        backtest(sys.argv[2] if len(sys.argv) > 2 else "30d")
+        backtest(sys.argv[2] if len(sys.argv) > 2 else "59d")
     if power4.TG_ERRORS:
         print("\n".join(power4.TG_ERRORS), file=sys.stderr); sys.exit(1)

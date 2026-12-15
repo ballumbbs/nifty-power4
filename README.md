@@ -94,6 +94,6 @@ Entries 9:30–11:30 AM and 1:30–2:30 PM (lunch skipped; none after 1 PM on ex
 
 **Comparison:** every closed Fast-3 and Power-4 trade is logged (in `docs/status.json` → `fast3`). Every Friday after
 3:20 PM the bot sends a scorecard. To test on past data any time: **Actions → Power-4 alerts → Run workflow →
-`fast3-backtest`** (last 30 days, result in Telegram and in the run log).
+`fast3-backtest`** (last 59 days — the most Yahoo keeps for 5-min data — result in Telegram and in the run log).
 
 Optional variable: `F3_VOL_X` (default `2.0`) — the volume multiple needed.

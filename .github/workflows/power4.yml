@@ -10,7 +10,7 @@ on:
   workflow_dispatch:
     inputs:
       mode:
-        description: "loop = keep checking all session (normal), run = one check, test = Telegram test, demo = replay last day's alerts, fast3-backtest = compare Fast-3 vs Power-4 on the last 30 days"
+        description: "loop = keep checking all session (normal), run = one check, test = Telegram test, demo = replay last day's alerts, fast3-backtest = compare Fast-3 vs Power-4 on the last 59 days (Yahoo max)"
         default: loop
         type: choice
         options: [loop, run, test, demo, fast3-backtest]
@@ -45,7 +45,7 @@ jobs:
           case "${{ github.event.inputs.mode || 'loop' }}" in
             test) python power4.py test ;;
             demo) python power4.py demo ;;
-            fast3-backtest) python fast3.py backtest 30d ;;
+            fast3-backtest) python fast3.py backtest 59d ;;
             run)  python power4.py && python -c "import loop; loop.save_status()" ;;
             *)    python loop.py ;;
           esac
