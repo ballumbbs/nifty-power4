@@ -74,3 +74,26 @@ Variables) to: current factor × Groww Silver Mini price ÷ the bot's "Silver Mi
 - Website: `https://<your-username>.github.io/<repo-name>/silver/`
 - Test: Actions → **Silver Mini Power-4 alerts** → Run workflow → `test` (or `demo` to replay the last day)
 - Doesn't know MCX holidays; on those days it simply sends nothing useful — check the chart before entering.
+
+---
+
+# FAST-3 (5-minute, runs alongside Power-4)
+
+A faster setup for catching the move early. It runs inside the same 5-minute check as Power-4 and uses the
+**same Telegram bot** — nothing new to set up. Messages start with ⚡ FAST-3.
+
+**Rules (closed 5-min candle):**
+1. **Trigger:** Nifty closes through a key level it was on the other side of one candle earlier — opening-range
+   high/low (9:15–9:30), previous day high/low, or a round 100 — or NIFTYBEES crosses its VWAP.
+2. **Volume:** NIFTYBEES volume ≥ 2× its average at the same time of day over the last 5 sessions.
+3. **VWAP:** NIFTYBEES on the trade's side of VWAP.
+- **Filter:** Nifty close on the trade's side of EMA 9, and the candle closes in that direction.
+
+Entries 9:30–11:30 AM and 1:30–2:30 PM (lunch skipped; none after 1 PM on expiry day). Stop 1.5 × ATR, target
+3 × ATR (1:2), exit 3:15 PM. Max 3 trades a day; 2 losses end the day.
+
+**Comparison:** every closed Fast-3 and Power-4 trade is logged (in `docs/status.json` → `fast3`). Every Friday after
+3:20 PM the bot sends a scorecard. To test on past data any time: **Actions → Power-4 alerts → Run workflow →
+`fast3-backtest`** (last 30 days, result in Telegram and in the run log).
+
+Optional variable: `F3_VOL_X` (default `2.0`) — the volume multiple needed.

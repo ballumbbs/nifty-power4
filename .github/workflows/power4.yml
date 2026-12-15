@@ -6,14 +6,14 @@ on:
     - cron: "40 3 * * 1-5"     # 09:10 IST, Mon-Fri (backup restart; GitHub may run it late)
   push:
     branches: [main]
-    paths: ["loop.py", "power4.py", ".github/workflows/power4.yml"]
+    paths: ["loop.py", "power4.py", "fast3.py", ".github/workflows/power4.yml"]
   workflow_dispatch:
     inputs:
       mode:
-        description: "loop = keep checking all session (normal), run = one check, test = Telegram test, demo = replay last day's alerts"
+        description: "loop = keep checking all session (normal), run = one check, test = Telegram test, demo = replay last day's alerts, fast3-backtest = compare Fast-3 vs Power-4 on the last 30 days"
         default: loop
         type: choice
-        options: [loop, run, test, demo]
+        options: [loop, run, test, demo, fast3-backtest]
 
 permissions:
   contents: write
@@ -45,6 +45,7 @@ jobs:
           case "${{ github.event.inputs.mode || 'loop' }}" in
             test) python power4.py test ;;
             demo) python power4.py demo ;;
+            fast3-backtest) python fast3.py backtest 30d ;;
             run)  python power4.py && python -c "import loop; loop.save_status()" ;;
             *)    python loop.py ;;
           esac

@@ -352,8 +352,18 @@ def main():
                  telegram(message(e))
              sent.add(e["id"])
      save_account(acct)
+    f3 = old.get("fast3") or {}
+    try:                                   # FAST-3 (5-min) runs in the same 5-minute check
+        import importlib, fast3
+        importlib.reload(fast3)
+        f3 = fast3.run(now, f3, events)
+    except SystemExit as e:
+        print("Fast-3 skipped:", e, file=sys.stderr)
+    except Exception as e:
+        print("Fast-3 failed:", repr(e), file=sys.stderr)
     status = dict(updated=dt.datetime.now(IST).strftime("%Y-%m-%d %H:%M IST"), snapshot=snap,
-                  events=[e for e in events if e["day"] == (snap or {}).get("day")], sent_ids=sorted(sent)[-200:])
+                  events=[e for e in events if e["day"] == (snap or {}).get("day")], sent_ids=sorted(sent)[-200:],
+                  fast3=f3)
     os.makedirs(os.path.dirname(STATUS), exist_ok=True)
     json.dump(status, open(STATUS, "w"), indent=1)
     print(json.dumps(snap, indent=1))
