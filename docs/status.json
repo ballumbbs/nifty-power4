@@ -1,28 +1,28 @@
 {
- "updated": "2026-12-16 10:25 IST",
+ "updated": "2026-12-16 10:30 IST",
  "snapshot": {
-  "t": 1797395400,
+  "t": 1797396300,
   "day": "2026-12-16",
-  "hm": "10:00",
-  "close": 25749.05,
-  "ema20": 25868.96,
-  "ema50": 25876.03,
-  "rsi": 30.8,
-  "rsi_rising": false,
-  "atr": 51.9,
-  "bees": 293.94,
-  "bees_vwap": 294.15,
+  "hm": "10:15",
+  "close": 25791.2,
+  "ema20": 25861.56,
+  "ema50": 25872.7,
+  "rsi": 38.7,
+  "rsi_rising": true,
+  "atr": 52.9,
+  "bees": 294.39,
+  "bees_vwap": 294.17,
   "or_high": 25880.400390625,
   "or_low": 25791.150390625,
   "trend": "DOWN",
-  "rsi_state": "BEAR",
-  "vwap_state": "BELOW",
-  "or_state": "BROKEN DOWN",
+  "rsi_state": "NEUTRAL",
+  "vwap_state": "ABOVE",
+  "or_state": "INSIDE",
   "in_window": true,
-  "dir": -1,
-  "sl": 25801,
-  "tg": 25645,
-  "locked": false
+  "dir": 0,
+  "sl": null,
+  "tg": null,
+  "locked": true
  },
  "events": [
   {
@@ -37,6 +37,16 @@
    "sl": 25801,
    "tg": 25645,
    "atr": 51.9
+  },
+  {
+   "id": "1797396300-STOP",
+   "t": 1797396300,
+   "day": "2026-12-16",
+   "hm": "10:15",
+   "kind": "STOP",
+   "side": "PUT",
+   "price": 25801.0,
+   "pts": -51.9
   }
  ],
  "sent_ids": [
@@ -63,29 +73,30 @@
   "1796892300-TARGET",
   "1796893200-PUT",
   "1796895900-TIME",
-  "1797395400-PUT"
+  "1797395400-PUT",
+  "1797396300-STOP"
  ],
  "fast3": {
   "announced": true,
-  "updated": "2026-12-16 10:25 IST",
+  "updated": "2026-12-16 10:30 IST",
   "snapshot": {
-   "t": 1797396600,
+   "t": 1797396900,
    "day": "2026-12-16",
-   "hm": "10:20",
-   "close": 25790.6,
-   "ema9": 25777.31,
-   "atr": 32.7,
-   "relvol": 1.03,
-   "bees": 294.37,
-   "bees_vwap": 294.15,
+   "hm": "10:25",
+   "close": 25791.2,
+   "ema9": 25780.09,
+   "atr": 32.5,
+   "relvol": 1.19,
+   "bees": 294.39,
+   "bees_vwap": 294.16,
    "vwap_state": "ABOVE",
    "ema_state": "ABOVE",
    "in_window": true,
-   "dir": -1,
+   "dir": 0,
    "trades": 1,
-   "losses": 0,
-   "sl": 25802,
-   "tg": 25649
+   "losses": 1,
+   "sl": null,
+   "tg": null
   },
   "events": [
    {
@@ -105,10 +116,23 @@
      "opening-range low 25,791",
      "round number 25,800"
     ]
+   },
+   {
+    "id": "F3-1797396900-STOP",
+    "t": 1797396900,
+    "day": "2026-12-16",
+    "hm": "10:25",
+    "kind": "STOP",
+    "side": "PUT",
+    "price": 25802.1,
+    "pts": -51.1,
+    "entry": 25751.1,
+    "entry_hm": "09:35"
    }
   ],
   "sent_ids": [
-   "F3-1797393900-PUT"
+   "F3-1797393900-PUT",
+   "F3-1797396900-STOP"
   ],
   "history": [
    {
@@ -150,6 +174,14 @@
     "side": "CALL",
     "kind": "TIME",
     "pts": 11.8
+   },
+   {
+    "id": "F3-1797396900-STOP",
+    "day": "2026-12-16",
+    "hm": "10:25",
+    "side": "PUT",
+    "kind": "STOP",
+    "pts": -51.1
    }
   ],
   "p4_history": [
@@ -200,6 +232,14 @@
     "side": "PUT",
     "kind": "TIME",
     "pts": 41.0
+   },
+   {
+    "id": "1797396300-STOP",
+    "day": "2026-12-16",
+    "hm": "10:15",
+    "side": "PUT",
+    "kind": "STOP",
+    "pts": -51.9
    }
   ]
  }
