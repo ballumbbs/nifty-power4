@@ -1,16 +1,16 @@
 {
- "updated": "2026-12-17 11:05 IST",
+ "updated": "2026-12-17 11:10 IST",
  "snapshot": {
   "t": 1797484500,
   "day": "2026-12-17",
   "hm": "10:45",
-  "close": 151769,
-  "ema20": 150520,
-  "ema50": 149672,
-  "rsi": 67.7,
+  "close": 151610,
+  "ema20": 150504,
+  "ema50": 149666,
+  "rsi": 66.5,
   "rsi_rising": true,
   "atr": 677,
-  "vwap": 151301,
+  "vwap": 151317,
   "or_high": 151235,
   "or_low": 150866,
   "trend": "UP",
@@ -19,8 +19,8 @@
   "or_state": "BROKEN UP",
   "in_window": true,
   "dir": 1,
-  "sl": 151091,
-  "tg": 153123,
+  "sl": 150933,
+  "tg": 152965,
   "locked": false
  },
  "events": [
@@ -31,9 +31,9 @@
    "hm": "10:45",
    "kind": "ENTRY",
    "side": "CALL",
-   "price": 151769,
-   "sl": 151091,
-   "tg": 153123,
+   "price": 151610,
+   "sl": 150933,
+   "tg": 152965,
    "atr": 677
   }
  ],
