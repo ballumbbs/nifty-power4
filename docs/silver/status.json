@@ -1,16 +1,16 @@
 {
- "updated": "2026-12-17 14:30 IST",
+ "updated": "2026-12-17 14:35 IST",
  "snapshot": {
   "t": 1797497100,
   "day": "2026-12-17",
   "hm": "14:15",
-  "close": 152483,
-  "ema20": 151961,
-  "ema50": 150987,
-  "rsi": 62.0,
+  "close": 152958,
+  "ema20": 152007,
+  "ema50": 151005,
+  "rsi": 66.6,
   "rsi_rising": true,
-  "atr": 544,
-  "vwap": 152024,
+  "atr": 569,
+  "vwap": 152051,
   "or_high": 151235,
   "or_low": 150795,
   "trend": "UP",
@@ -18,9 +18,9 @@
   "vwap_state": "ABOVE",
   "or_state": "BROKEN UP",
   "in_window": true,
-  "dir": 1,
-  "sl": 150868,
-  "tg": 152980,
+  "dir": 0,
+  "sl": null,
+  "tg": null,
   "locked": false
  },
  "events": [
@@ -35,6 +35,16 @@
    "sl": 150868,
    "tg": 152980,
    "atr": 704
+  },
+  {
+   "id": "S1797497100-TARGET",
+   "t": 1797497100,
+   "day": "2026-12-17",
+   "hm": "14:15",
+   "kind": "TARGET",
+   "side": "CALL",
+   "price": 152980,
+   "pts": 1408
   }
  ],
  "sent_ids": [
@@ -64,6 +74,7 @@
   "S1797399000-PUT",
   "S1797406200-STOP",
   "S1797479100-CALL",
-  "S1797484500-CALL"
+  "S1797484500-CALL",
+  "S1797497100-TARGET"
  ]
 }
