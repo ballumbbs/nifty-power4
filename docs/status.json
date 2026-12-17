@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-17 12:45 IST",
+ "updated": "2026-12-17 12:50 IST",
  "snapshot": {
   "t": 1797490800,
   "day": "2026-12-17",
@@ -54,17 +54,17 @@
  ],
  "fast3": {
   "announced": true,
-  "updated": "2026-12-17 12:45 IST",
+  "updated": "2026-12-17 12:50 IST",
   "snapshot": {
-   "t": 1797491400,
+   "t": 1797491700,
    "day": "2026-12-17",
-   "hm": "12:40",
-   "close": 25641.65,
-   "ema9": 25628.18,
-   "atr": 24.6,
-   "relvol": 0.17,
-   "bees": 292.66,
-   "bees_vwap": 291.84,
+   "hm": "12:45",
+   "close": 25650.85,
+   "ema9": 25632.72,
+   "atr": 24.7,
+   "relvol": 1.59,
+   "bees": 292.65,
+   "bees_vwap": 291.87,
    "vwap_state": "ABOVE",
    "ema_state": "ABOVE",
    "in_window": false,
