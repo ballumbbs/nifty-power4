@@ -1,6 +1,7 @@
-🩺 New job openings – 15 December 2026
+🩺 New job openings – 17 Dec 2026
 
 Senior Resident
-• University College of Medical Sciences (UCMS) & GTB Hospital, Delhi — Senior Resident / Senior Demonstrator, Biochemistry (Ad hoc, 44 days; 4 posts, provisional) · Pay: Level 11, ₹67,700 basic (MD holders) · Last date / walk-in: online application 9–18 Dec 2026; Biochemistry walk-in reported for 16 Dec 2026, reporting 11:00 AM (date from portals, confirm in notice) · https://www.ucms.ac.in/administration/showcareers
+• ESIC Hospital, Bhiwadi (Rajasthan NCR) — Senior Resident, Biochemistry (Contract, 1 post, OBC); also 1 Specialist post in Biochemistry · Pay: ₹1,39,191/month consolidated · Last date / walk-in: 21 Dec 2026, 10:00 AM (documents till 11:00 AM) · https://esic.gov.in/attachments/recruitmentfile/_1797490748.pdf
+• BAVMC (PMC Medical College), Pune — Senior Resident, Biochemistry (Contract, 2 posts) and Tutor, Biochemistry (Contract, 2 posts) · Pay: SR ₹80,250/month, Tutor ₹64,551/month consolidated · Last date / walk-in: Tutor 28 Dec 2026, SR 30 Dec 2026, from 9:00 AM (dates differ between portals – check PDF) · https://webadmin.pmc.gov.in/sites/default/files/2026-12/bavmc-jahirat-vidyarthi%3Dpade-15-12-2026.pdf (official PDF, found via portal, verify)
 
 Always confirm eligibility, documents and dates in the official notice before applying.
