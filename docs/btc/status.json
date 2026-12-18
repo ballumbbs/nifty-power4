@@ -2,16 +2,30 @@
  "mode": "ema200tl",
  "coin": "btc",
  "source": "CoinDCX",
- "updated": "2026-12-19 04:25 IST",
+ "updated": "2026-12-19 04:30 IST",
  "snapshot": {
-  "t": 1797633000,
+  "t": 1797633900,
   "day": "2026-12-19",
-  "hm": "04:00",
-  "close": 45889.4,
-  "ema200": 45125.5,
+  "hm": "04:15",
+  "close": 45722.3,
+  "ema200": 45131.5,
   "side": "ABOVE",
   "in_window": true,
-  "line": null
+  "line": {
+   "kind": "FALLING",
+   "touches": 2,
+   "now": 46212.1,
+   "p1": {
+    "day": "2026-12-17",
+    "hm": "23:45",
+    "v": 46493.3
+   },
+   "p2": {
+    "day": "2026-12-19",
+    "hm": "03:15",
+    "v": 46222.0
+   }
+  }
  },
  "events": [
   {
