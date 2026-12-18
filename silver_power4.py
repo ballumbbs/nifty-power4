@@ -28,9 +28,9 @@ COMMODITIES = {
     "silver": dict(name="SILVER MINI", short="Silver Mini", symbol="SI=F", unit=32.1507, per="kg",
                    var="SP4_MCX_FACTOR", factor=1.186, note="3 Dec 2026 vs Silver Mini Feb Fut"),
     "gold":   dict(name="GOLD", short="Gold", symbol="GC=F", unit=10 / 31.1035, per="10g",
-                   var="MCX_FACTOR_GOLD", factor=1.0, note="to calibrate vs Gold Feb Fut"),
+                   var="MCX_FACTOR_GOLD", factor=1.152, note="18 Dec 2026: Gold Feb Fut 125,216 / 108,736"),
     "crude":  dict(name="CRUDE OIL", short="Crude Oil", symbol="CL=F", unit=1.0, per="bbl",
-                   var="MCX_FACTOR_CRUDE", factor=1.0, note="to calibrate vs Crude Oil Jan Fut"),
+                   var="MCX_FACTOR_CRUDE", factor=1.007, note="18 Dec 2026: Crude Oil Jan Fut 7,459 / 7,410"),
 }
 DAY_START = 9 * 60                # MCX opens 9:00 IST
 ALERT_FROM, ALERT_TO, DAY_END = 9 * 60 + 15, 23 * 60, 23 * 60 + 30
