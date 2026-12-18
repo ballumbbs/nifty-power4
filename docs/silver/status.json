@@ -1,13 +1,13 @@
 {
  "mode": "ema200tl",
  "commodity": "silver",
- "updated": "2026-12-18 21:35 IST",
+ "updated": "2026-12-18 21:40 IST",
  "snapshot": {
   "t": 1797608700,
   "day": "2026-12-18",
   "hm": "21:15",
-  "close": 149815.6,
-  "ema200": 151144.3,
+  "close": 150079.5,
+  "ema200": 151146.9,
   "side": "BELOW",
   "in_window": true,
   "line": {
