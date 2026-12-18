@@ -8,7 +8,7 @@ Each alert is scored with a simple rule (alerts themselves don't say when to exi
   target = 2 x that risk (1:2)
   if both are touched in the same candle, count it as a stop (worst case)
   no hit -> exit at the time limit (MCX: 11:15 PM that day; crypto: after 24 hours)
-Usage: python backtest.py [days=30]
+Usage: python backtest.py [days=30] [names=crude,btc]   names: crude, gold, silver, btc, eth, nifty
 """
 import json, os, sys, time, urllib.request, datetime as dt
 import power4, ema200tl, silver_power4 as mcx, crypto_bot as cb
@@ -102,20 +102,31 @@ def run(name, rows, window, time_exit, days, unit, source):
     print("\n".join(md[:5]))
 
 
+MCX_NOTE = {"crude": ("₹/bbl", "Yahoo CL=F × USDINR=X (≈ MCX Crude Oil)"), "gold": ("₹/10g", "Yahoo GC=F × USDINR=X (≈ MCX Gold)"),
+            "silver": ("₹/kg", "Yahoo SI=F × USDINR=X (≈ MCX Silver Mini)")}
+CRYPTO = {"btc": ("B-BTC_USDT", "BTC-USD"), "eth": ("B-ETH_USDT", "ETH-USD")}
+
+
 def main():
     days = int(sys.argv[1]) if len(sys.argv) > 1 else 30
-    # --- MCX Crude Oil (estimated rupee price, MCX hours) ---
-    c = mcx.COMMODITIES["crude"]
-    rows = mcx.load_rows(c)
+    names = (sys.argv[2] if len(sys.argv) > 2 else "crude,btc").split(",")
     mcx_exit = lambda e, r, n: r["day"] != e["day"] or mcx.mins_of(r) >= 23 * 60 + 15
-    run("crude", rows, mcx.window, mcx_exit, days, "₹/bbl",
-        "Yahoo CL=F × USDINR=X × 1.007 (≈ MCX Crude Oil), MCX hours only")
-    # --- Bitcoin ---
-    rows = coindcx_history("B-BTC_USDT", days); src = "CoinDCX B-BTC_USDT"
-    if len(rows) < (days + 3) * 96:
-        print("CoinDCX history too short", len(rows), "- using Yahoo BTC-USD", file=sys.stderr)
-        rows = power4.yahoo("BTC-USD", "59d"); src = "Yahoo BTC-USD (CoinDCX history too short)"
-    run("btc", rows, cb.window, lambda e, r, n: n >= 96, days, "USD", src)
+    for name in names:
+        name = name.strip().lower()
+        if name in MCX_NOTE:
+            c = mcx.COMMODITIES[name]; unit, src = MCX_NOTE[name]
+            f = mcx._factor(c["var"], c["factor"])
+            run(name, mcx.load_rows(c), mcx.window, mcx_exit, days, unit, f"{src} × {f}, MCX hours only")
+        elif name in CRYPTO:
+            pair, yh = CRYPTO[name]
+            rows = coindcx_history(pair, days); src = f"CoinDCX {pair}"
+            if len(rows) < (days + 3) * 96:
+                print("CoinDCX history too short", len(rows), f"- using Yahoo {yh}", file=sys.stderr)
+                rows = power4.yahoo(yh, "59d"); src = f"Yahoo {yh} (CoinDCX gives only ~10 days of history)"
+            run(name, rows, cb.window, lambda e, r, n: n >= 96, days, "USD", src)
+        elif name == "nifty":
+            nifty_exit = lambda e, r, n: r["day"] != e["day"] or r["hm"] >= "15:15"
+            run(name, power4.yahoo(power4.INDEX, "59d"), power4.window, nifty_exit, days, "Nifty points", "Yahoo ^NSEI")
 
 
 if __name__ == "__main__":
