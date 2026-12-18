@@ -1,0 +1,161 @@
+//@version=5
+// BTC Liquidity FVG Continuation - 15-minute chart, 1:2 reward:risk
+// Rule tested in ballumbbs/nifty-power4 (liquidity_v2.py, May 2024 - Dec 2026, Binance BTCUSDT 15m):
+//   624 trades, about 44% wins at 1:2, about +0.2 R per trade after 0.1% fees, similar in older and newer data.
+//   Break-even at 1:2 is about 34% wins. Not financial advice; past results can fail.
+//
+// LONG : an UP displacement candle on >= 3x average volume leaves a gap (fair value gap).
+//        Wait up to 4 h for price to pull back into the gap's top edge -> buy there.
+//        Stop: just below the displacement candle. Target: 2 x risk. Only if price is above the 1h trend.
+// SHORT: mirror image.
+indicator("BTC Liquidity FVG Continuation (15m, 1:2)", overlay = true, max_boxes_count = 200, max_lines_count = 400, max_labels_count = 300)
+
+volMult  = input.float(3.0, "Displacement volume >= x the 20-candle average", minval = 1)
+emaLen   = input.int(800, "Trend EMA (800 on 15m = 1h EMA 200)")
+useTrend = input.bool(true, "Only trade with the 1h trend")
+rr       = input.float(2.0, "Reward : risk")
+fillWait = input.int(16, "Candles to wait for the pullback (16 = 4 h)")
+hold     = input.int(48, "Max candles in a trade (48 = 12 h)")
+showEma  = input.bool(true, "Show trend EMA")
+
+ema  = ta.ema(close, emaLen)
+atr  = ta.sma(ta.tr(true), 14)[1]
+vavg = ta.sma(volume, 20)[2]
+plot(showEma ? ema : na, "Trend EMA", color.new(color.orange, 30), 2)
+
+bullGap = low > high[2] and close[1] > open[1] and volume[1] >= volMult * vavg
+bearGap = high < low[2] and close[1] < open[1] and volume[1] >= volMult * vavg
+
+// pending gaps (waiting for the pullback)
+var float bEdge = na
+var float bStop = na
+var int   bExp  = na
+var float sEdge = na
+var float sStop = na
+var int   sExp  = na
+// open trades
+var float lEntry = na
+var float lStop  = na
+var float lTgt   = na
+var int   lBar   = na
+var float tEntry = na
+var float tStop  = na
+var float tTgt   = na
+var int   tBar   = na
+// score
+var int   wins   = 0
+var int   losses = 0
+var float totalR = 0.0
+
+f_fmt(x) => str.tostring(x, format.mintick)
+
+// ---------- manage open LONG
+if not na(lEntry) and bar_index > lBar
+    risk = lEntry - lStop
+    if low <= lStop
+        losses += 1
+        totalR -= 1
+        label.new(bar_index, lStop, "✗ -1R", style = label.style_label_up, color = color.new(color.red, 20), textcolor = color.white, size = size.tiny)
+        lEntry := na
+    else if high >= lTgt
+        wins += 1
+        totalR += rr
+        label.new(bar_index, lTgt, "✓ +" + str.tostring(rr) + "R", style = label.style_label_down, color = color.new(color.green, 20), textcolor = color.white, size = size.tiny)
+        lEntry := na
+    else if bar_index - lBar >= hold
+        r = (close - lEntry) / risk
+        totalR += r
+        losses += 1
+        label.new(bar_index, close, "⏱ " + str.tostring(r, "#.##") + "R", color = color.new(color.gray, 20), textcolor = color.white, size = size.tiny)
+        lEntry := na
+// ---------- manage open SHORT
+if not na(tEntry) and bar_index > tBar
+    risk = tStop - tEntry
+    if high >= tStop
+        losses += 1
+        totalR -= 1
+        label.new(bar_index, tStop, "✗ -1R", style = label.style_label_down, color = color.new(color.red, 20), textcolor = color.white, size = size.tiny)
+        tEntry := na
+    else if low <= tTgt
+        wins += 1
+        totalR += rr
+        label.new(bar_index, tTgt, "✓ +" + str.tostring(rr) + "R", style = label.style_label_up, color = color.new(color.green, 20), textcolor = color.white, size = size.tiny)
+        tEntry := na
+    else if bar_index - tBar >= hold
+        r = (tEntry - close) / risk
+        totalR += r
+        losses += 1
+        label.new(bar_index, close, "⏱ " + str.tostring(r, "#.##") + "R", color = color.new(color.gray, 20), textcolor = color.white, size = size.tiny)
+        tEntry := na
+
+// ---------- pullback into a pending LONG gap -> entry
+if not na(bEdge)
+    if bar_index > bExp
+        bEdge := na
+    else if low <= bEdge
+        entry   = math.min(bEdge, open)
+        trendOk = not useTrend or close[1] > ema[1]
+        if trendOk and entry > bStop and na(lEntry)
+            lEntry := entry
+            lStop := bStop
+            lTgt := entry + rr * (entry - bStop)
+            lBar := bar_index
+            label.new(bar_index, entry, "BUY " + f_fmt(entry), style = label.style_label_up, color = color.green, textcolor = color.white, size = size.small)
+            line.new(bar_index, lStop, bar_index + hold, lStop, color = color.red, style = line.style_dashed)
+            line.new(bar_index, lTgt, bar_index + hold, lTgt, color = color.green, style = line.style_dashed)
+            alert("🟢 BTC FVG BUY filled at " + f_fmt(entry) + " | stop " + f_fmt(lStop) + " | target " + f_fmt(lTgt) + " (1:2)", alert.freq_once_per_bar)
+            if low <= lStop
+                losses += 1
+                totalR -= 1
+                lEntry := na
+        bEdge := na
+// ---------- pullback into a pending SHORT gap -> entry
+if not na(sEdge)
+    if bar_index > sExp
+        sEdge := na
+    else if high >= sEdge
+        entry   = math.max(sEdge, open)
+        trendOk = not useTrend or close[1] < ema[1]
+        if trendOk and entry < sStop and na(tEntry)
+            tEntry := entry
+            tStop := sStop
+            tTgt := entry - rr * (sStop - entry)
+            tBar := bar_index
+            label.new(bar_index, entry, "SELL " + f_fmt(entry), style = label.style_label_down, color = color.red, textcolor = color.white, size = size.small)
+            line.new(bar_index, tStop, bar_index + hold, tStop, color = color.red, style = line.style_dashed)
+            line.new(bar_index, tTgt, bar_index + hold, tTgt, color = color.green, style = line.style_dashed)
+            alert("🔴 BTC FVG SELL filled at " + f_fmt(entry) + " | stop " + f_fmt(tStop) + " | target " + f_fmt(tTgt) + " (1:2)", alert.freq_once_per_bar)
+            if high >= tStop
+                losses += 1
+                totalR -= 1
+                tEntry := na
+        sEdge := na
+
+// ---------- new gaps (set AFTER fills, so a gap can't fill on the candle that made it)
+if bullGap and na(bEdge)
+    bEdge := low
+    bStop := low[1] - 0.1 * atr
+    bExp := bar_index + fillWait
+    box.new(bar_index - 2, low, bar_index + fillWait, high[2], border_color = color.new(color.green, 60), bgcolor = color.new(color.green, 88))
+    if not useTrend or close > ema
+        alert("🟢 BTC liquidity gap (UP move, " + str.tostring(volume[1] / vavg, "#.#") + "x volume). Buy limit " + f_fmt(low) + " | stop " + f_fmt(bStop) + " | target " + f_fmt(low + rr * (low - bStop)) + " | valid 4 h", alert.freq_once_per_bar_close)
+if bearGap and na(sEdge)
+    sEdge := high
+    sStop := high[1] + 0.1 * atr
+    sExp := bar_index + fillWait
+    box.new(bar_index - 2, low[2], bar_index + fillWait, high, border_color = color.new(color.red, 60), bgcolor = color.new(color.red, 88))
+    if not useTrend or close < ema
+        alert("🔴 BTC liquidity gap (DOWN move, " + str.tostring(volume[1] / vavg, "#.#") + "x volume). Sell limit " + f_fmt(high) + " | stop " + f_fmt(sStop) + " | target " + f_fmt(high - rr * (sStop - high)) + " | valid 4 h", alert.freq_once_per_bar_close)
+
+// ---------- score table (trades on this chart, before fees)
+var table tb = table.new(position.top_right, 2, 4, bgcolor = color.new(color.black, 20), border_width = 1)
+if barstate.islast
+    n = wins + losses
+    table.cell(tb, 0, 0, "Trades", text_color = color.white)
+    table.cell(tb, 1, 0, str.tostring(n), text_color = color.white)
+    table.cell(tb, 0, 1, "Win rate", text_color = color.white)
+    table.cell(tb, 1, 1, n > 0 ? str.tostring(100.0 * wins / n, "#") + "%" : "-", text_color = color.white)
+    table.cell(tb, 0, 2, "Total R", text_color = color.white)
+    table.cell(tb, 1, 2, str.tostring(totalR, "#.#"), text_color = totalR >= 0 ? color.lime : color.red)
+    table.cell(tb, 0, 3, "Use on", text_color = color.gray)
+    table.cell(tb, 1, 3, "BTCUSDT 15m", text_color = color.gray)
