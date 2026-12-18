@@ -1,5 +1,5 @@
 {
- "announced": "2026-12-18 20:57 IST",
+ "announced": "2026-12-18 21:32 IST",
  "seen": [
   {
    "id": "FVG--1-1797607260",
@@ -72,13 +72,25 @@
    "vol": "vol<2x",
    "size": "small",
    "session": "us"
+  },
+  {
+   "id": "SWEEP--1-1797609540",
+   "kind": "SWEEP",
+   "dir": -1,
+   "t": 1797609540,
+   "entry": 45370.62,
+   "approved": false,
+   "trend": "against-trend",
+   "vol": "vol2-4x",
+   "size": "small",
+   "session": "us"
   }
  ],
  "sent": [],
  "alerts": [],
- "price": 45276.91,
+ "price": 45249.7,
  "source": "CoinDCX B-BTC_USDT",
  "approved_groups": 0,
- "model_updated": "2026-12-18 20:57 IST",
- "updated": "2026-12-18 21:29:05 IST"
+ "model_updated": "2026-12-18 21:32 IST",
+ "updated": "2026-12-18 21:33:10 IST"
 }

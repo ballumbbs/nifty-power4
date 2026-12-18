@@ -1,0 +1,16 @@
+{
+ "announced": true,
+ "pending": {},
+ "open": {},
+ "score": {
+  "targets": 0,
+  "stops": 0,
+  "time_exits": 0,
+  "R": 0.0
+ },
+ "gaps": [],
+ "history": [],
+ "price": 45231.36,
+ "ema800": 45967.38,
+ "updated": "2026-12-18 21:33:09 IST"
+}
