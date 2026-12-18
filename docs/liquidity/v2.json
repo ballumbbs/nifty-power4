@@ -1,6 +1,14 @@
 {
  "announced": true,
- "pending": {},
+ "pending": {
+  "1": {
+   "dir": 1,
+   "edge": 45880.63,
+   "stop": 45619.62,
+   "gap_t": 1797631200,
+   "expiry_t": 1797645600
+  }
+ },
  "open": {},
  "score": {
   "targets": 0,
@@ -8,9 +16,11 @@
   "time_exits": 0,
   "R": 0.0
  },
- "gaps": [],
+ "gaps": [
+  "1-1797631200"
+ ],
  "history": [],
- "price": 46093.07,
- "ema800": 45968.66,
- "updated": "2026-12-19 03:34:06 IST"
+ "price": 45966.77,
+ "ema800": 45964.48,
+ "updated": "2026-12-19 03:45:05 IST"
 }
