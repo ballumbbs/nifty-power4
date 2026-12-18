@@ -33,7 +33,7 @@ def git(*a):
     return subprocess.run(["git", *a], capture_output=True, text=True)
 
 def save_status():
-    git("add", "docs/silver/status.json")
+    git("add", "docs/silver/status.json", "docs/gold/status.json", "docs/crude/status.json")
     if git("diff", "--cached", "--quiet").returncode != 0:
         git("commit", "-q", "-m", "Silver Power-4 status update")
         for _ in range(3):

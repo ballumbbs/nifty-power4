@@ -1,6 +1,6 @@
-# Nifty + Silver Mini: EMA 200 + trend-line alerts (GitHub Actions + Telegram)
+# Nifty + MCX (Silver Mini, Gold, Crude Oil): EMA 200 + trend-line alerts (GitHub Actions + Telegram)
 
-Since 18 Dec 2026 both bots use **one setup only** (Power-4 and Fast-3 were removed):
+Since 18 Dec 2026 every bot uses **one setup only** (Power-4 and Fast-3 were removed):
 
 **15-minute candles + EMA 200 + a trend line drawn through at least 2 swing points**
 - 🟢 **BUY CALL** — the candle closes **above EMA 200** and closes above a **falling** trend line
@@ -17,6 +17,8 @@ The logic is in `ema200tl.py`.
 |---|---|---|---|
 | Nifty (`power4.py`) | Yahoo `^NSEI`, 59 days of 15-min candles | 9:30 AM – 3:00 PM | `/` |
 | Silver Mini (`silver_power4.py`) | COMEX `SI=F` × `USDINR=X` → ≈ ₹/kg, MCX hours only (9 AM – 11:30 PM) | 9:15 AM – 11:00 PM | `/silver/` |
+| Gold (same file) | COMEX `GC=F` × `USDINR=X` → ≈ ₹/10 g | 9:15 AM – 11:00 PM | `/gold/` |
+| Crude Oil (same file) | NYMEX `CL=F` × `USDINR=X` → ≈ ₹/barrel | 9:15 AM – 11:00 PM | `/crude/` |
 
 Data can differ a little from the Groww chart (Nifty index vs futures; silver is estimated). Check the chart before
 entering. Not financial advice — paper-trade first.
@@ -52,6 +54,21 @@ Your site will be at `https://<your-username>.github.io/<repo-name>/`.
 **Actions** tab → **Power-4 alerts** → **Run workflow** → mode `test`.
 You should get "✅ Power-4 bot is connected" on Telegram within a minute.
 Run it again with mode `run` to fill the website with the latest data.
+
+## Good to know
+- GitHub's scheduled runs can start a few minutes late (sometimes 10–15+) when GitHub is busy,
+  so alerts can arrive late. Check the chart before entering.
+- It doesn't know NSE holidays or shifted expiry days; it simply finds no new candles on holidays.
+- GitHub pauses scheduled workflows in repos with no activity for 60 days; the bot's own status
+  commits normally keep it active, but re-enable it from the Actions tab if it ever stops.
+
+## MCX notes (Silver Mini, Gold, Crude Oil)
+
+Yahoo has no MCX prices, so each rupee price is estimated: world futures price × USD/INR × unit conversion ×
+a calibration factor (set in `COMMODITIES` in `silver_power4.py`). If a bot's "≈" price drifts away from Groww,
+set its repo variable to: current factor × Groww futures price ÷ the bot's price —
+`SP4_MCX_FACTOR` (silver), `MCX_FACTOR_GOLD`, `MCX_FACTOR_CRUDE`.
+All three run in one workflow (`.github/workflows/silver-power4.yml`, loop in `silver_loop.py`); pages in `docs/<name>/`.
 
 ## Good to know
 - GitHub's scheduled runs can start a few minutes late (sometimes 10–15+) when GitHub is busy,
