@@ -20,23 +20,23 @@ None.
 |---|---|---|---|
 | FVG-CONT · - · any · any · vol3x+ · stop0.4-1% | 422 | 42% / +0.23 | 40% / +0.23 |
 | FVG-CONT · any · any · any · vol3x+ · stop0.4-1% | 422 | 42% / +0.23 | 40% / +0.23 |
-| FVG-CONT · - · with-1h-trend · any · vol3x+ · any | 603 | 46% / +0.22 | 43% / +0.21 |
-| FVG-CONT · any · with-1h-trend · any · vol3x+ · any | 603 | 46% / +0.22 | 43% / +0.21 |
-| FVG-CONT · - · with-1h-trend · any · vol3x+ · stop0.4-1% | 277 | 44% / +0.27 | 40% / +0.23 |
-| FVG-CONT · any · with-1h-trend · any · vol3x+ · stop0.4-1% | 277 | 44% / +0.27 | 40% / +0.23 |
-| FVG-CONT · - · with-1h-trend · ny-open · any · stop0.4-1% | 232 | 48% / +0.33 | 41% / +0.24 |
-| FVG-CONT · any · with-1h-trend · ny-open · any · stop0.4-1% | 232 | 48% / +0.33 | 41% / +0.24 |
-| FVG-CONT · - · with-1h-trend · ny-open · vol3x+ · any | 167 | 48% / +0.27 | 38% / +0.30 |
-| FVG-CONT · any · with-1h-trend · ny-open · vol3x+ · any | 167 | 48% / +0.27 | 38% / +0.30 |
-| FVG-CONT · - · with-1h-trend · ny-open · vol1.5-3x · stop0.4-1% | 93 | 48% / +0.33 | 47% / +0.39 |
-| FVG-CONT · any · with-1h-trend · ny-open · vol1.5-3x · stop0.4-1% | 93 | 48% / +0.33 | 47% / +0.39 |
+| FVG-CONT · - · with-1h-trend · any · vol3x+ · stop0.4-1% | 285 | 43% / +0.23 | 41% / +0.24 |
+| FVG-CONT · any · with-1h-trend · any · vol3x+ · stop0.4-1% | 285 | 43% / +0.23 | 41% / +0.24 |
+| FVG-CONT · - · with-1h-trend · ny-open · any · stop0.4-1% | 236 | 46% / +0.28 | 42% / +0.26 |
+| FVG-CONT · any · with-1h-trend · ny-open · any · stop0.4-1% | 236 | 46% / +0.28 | 42% / +0.26 |
+| FVG-CONT · - · with-1h-trend · any · vol3x+ · any | 624 | 45% / +0.18 | 42% / +0.21 |
+| FVG-CONT · any · with-1h-trend · any · vol3x+ · any | 624 | 45% / +0.18 | 42% / +0.21 |
+| FVG-CONT · - · with-1h-trend · ny-open · vol3x+ · stop0.4-1% | 88 | 48% / +0.34 | 42% / +0.38 |
+| FVG-CONT · any · with-1h-trend · ny-open · vol3x+ · stop0.4-1% | 88 | 48% / +0.34 | 42% / +0.38 |
 | FVG-CONT · - · any · asia · vol3x+ · any | 235 | 46% / +0.23 | 45% / +0.20 |
 | FVG-CONT · any · any · asia · vol3x+ · any | 235 | 46% / +0.23 | 45% / +0.20 |
-| FVG-CONT · - · with-1h-trend · asia · vol3x+ · any | 154 | 48% / +0.28 | 48% / +0.24 |
-| FVG-CONT · any · with-1h-trend · asia · vol3x+ · any | 154 | 48% / +0.28 | 48% / +0.24 |
-| FVG-CONT · - · with-1h-trend · ny-open · vol3x+ · stop0.4-1% | 83 | 50% / +0.39 | 39% / +0.32 |
-| FVG-CONT · any · with-1h-trend · ny-open · vol3x+ · stop0.4-1% | 83 | 50% / +0.39 | 39% / +0.32 |
+| FVG-CONT · - · with-1h-trend · asia · vol3x+ · any | 159 | 47% / +0.24 | 48% / +0.24 |
+| FVG-CONT · any · with-1h-trend · asia · vol3x+ · any | 159 | 47% / +0.24 | 48% / +0.24 |
+| FVG-CONT · - · with-1h-trend · ny-open · vol1.5-3x · stop0.4-1% | 92 | 47% / +0.31 | 47% / +0.39 |
+| FVG-CONT · any · with-1h-trend · ny-open · vol1.5-3x · stop0.4-1% | 92 | 47% / +0.31 | 47% / +0.39 |
 | FVG-CONT · - · any · asia · vol3x+ · stop0.4-1% | 99 | 44% / +0.34 | 46% / +0.29 |
 | FVG-CONT · any · any · asia · vol3x+ · stop0.4-1% | 99 | 44% / +0.34 | 46% / +0.29 |
+| FVG-CONT · - · any · ny-open · vol3x+ · stop0.4-1% | 135 | 45% / +0.24 | 40% / +0.23 |
+| FVG-CONT · any · any · ny-open · vol3x+ · stop0.4-1% | 135 | 45% / +0.24 | 40% / +0.23 |
 
 Many groups are tested, so a few look good by luck; the TEST columns are the honest ones. Not financial advice.
