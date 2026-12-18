@@ -1,13 +1,13 @@
 {
  "mode": "ema200tl",
  "commodity": "gold",
- "updated": "2026-12-18 19:20 IST",
+ "updated": "2026-12-18 19:25 IST",
  "snapshot": {
   "t": 1797600600,
   "day": "2026-12-18",
   "hm": "19:00",
-  "close": 125177.8,
-  "ema200": 126225.4,
+  "close": 125201.7,
+  "ema200": 126225.6,
   "side": "BELOW",
   "in_window": true,
   "line": {
@@ -103,8 +103,8 @@
    "hm": "19:00",
    "kind": "ENTRY",
    "side": "PUT",
-   "price": 125177.8,
-   "ema200": 126225.4,
+   "price": 125201.7,
+   "ema200": 126225.6,
    "line": 125397.2,
    "touches": 2,
    "stop": 125731.7,
