@@ -2,13 +2,13 @@
  "mode": "ema200tl",
  "coin": "eth",
  "source": "CoinDCX",
- "updated": "2026-12-18 23:55 IST",
+ "updated": "2026-12-19 00:00 IST",
  "snapshot": {
-  "t": 1797616800,
+  "t": 1797617700,
   "day": "2026-12-18",
-  "hm": "23:30",
-  "close": 1500.2,
-  "ema200": 1435.5,
+  "hm": "23:45",
+  "close": 1503.9,
+  "ema200": 1436.1,
   "side": "ABOVE",
   "in_window": true,
   "line": null
