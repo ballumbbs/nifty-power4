@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-18 15:35 IST",
+ "updated": "2026-12-18 15:40 IST",
  "snapshot": {
   "t": 1797587100,
   "day": "2026-12-18",
@@ -11,7 +11,7 @@
   "rsi_rising": true,
   "atr": 37.4,
   "bees": 294.4,
-  "bees_vwap": 293.36,
+  "bees_vwap": 293.39,
   "or_high": 25713.80078125,
   "or_low": 25559.05078125,
   "trend": "UP",
@@ -80,7 +80,7 @@
  ],
  "fast3": {
   "announced": true,
-  "updated": "2026-12-18 15:35 IST",
+  "updated": "2026-12-18 15:40 IST",
   "snapshot": {
    "t": 1797587700,
    "day": "2026-12-18",
@@ -90,7 +90,7 @@
    "atr": 15.6,
    "relvol": 0.27,
    "bees": 294.4,
-   "bees_vwap": 293.35,
+   "bees_vwap": 293.37,
    "vwap_state": "ABOVE",
    "ema_state": "ABOVE",
    "in_window": false,
