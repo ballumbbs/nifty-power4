@@ -1,0 +1,24 @@
+{
+ "announced": "2026-12-18 20:57 IST",
+ "seen": [
+  {
+   "id": "FVG--1-1797607260",
+   "kind": "FVG",
+   "dir": -1,
+   "t": 1797607260,
+   "entry": 45102.97,
+   "approved": false,
+   "trend": "against-trend",
+   "vol": "vol<2x",
+   "size": "medium",
+   "session": "us"
+  }
+ ],
+ "sent": [],
+ "alerts": [],
+ "price": 45308.2,
+ "source": "CoinDCX B-BTC_USDT",
+ "approved_groups": 0,
+ "model_updated": "2026-12-18 20:57 IST",
+ "updated": "2026-12-18 20:57:19 IST"
+}
