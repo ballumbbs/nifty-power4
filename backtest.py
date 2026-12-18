@@ -5,10 +5,10 @@ Runs on GitHub Actions (backtest.yml) and writes backtests/<name>.md + .json.
 Each alert is scored with a simple rule (alerts themselves don't say when to exit):
   entry  = close of the breakout candle
   stop   = the alert's stop idea (pullback low / bounce high)
-  target = 2 x that risk (1:2)
+  target = RR x that risk (default 1:2; 3rd argument changes it, e.g. 3 for 1:3)
   if both are touched in the same candle, count it as a stop (worst case)
   no hit -> exit at the time limit (MCX: 11:15 PM that day; crypto: after 24 hours)
-Usage: python backtest.py [days=30] [names=crude,btc]   names: crude, gold, silver, btc, eth, nifty
+Usage: python backtest.py [days=30] [names=crude,btc] [rr=2]   names: crude, gold, silver, btc, eth, nifty
 """
 import json, os, sys, time, urllib.request, datetime as dt
 import power4, ema200tl, silver_power4 as mcx, crypto_bot as cb
@@ -16,6 +16,7 @@ import power4, ema200tl, silver_power4 as mcx, crypto_bot as cb
 IST = power4.IST
 HERE = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(HERE, "backtests")
+RR = float(sys.argv[3]) if len(sys.argv) > 3 else 2.0
 
 
 def coindcx_history(pair, days):
@@ -46,7 +47,7 @@ def score(rows, events, time_exit):
         i = idx[e["t"]]; s = 1 if e["side"] == "CALL" else -1
         entry = rows[i]["c"]; stop = e["stop"]; risk = abs(entry - stop)
         if risk <= 0: continue
-        tgt = entry + 2 * s * risk
+        tgt = entry + RR * s * risk
         res, px, ex = None, None, None
         for k in range(i + 1, len(rows)):
             r = rows[k]
@@ -96,9 +97,12 @@ def run(name, rows, window, time_exit, days, unit, source):
         md.append(f"| {t['day']} | {t['hm']} | {t['side']} | {t['entry']:,} | {t['stop']:,} | {t['target']:,} | {t['risk_pct']} | "
                   f"{t['result']} | {t['exit_at']} | {t['pnl']:+,} | {t['r']:+} |")
     os.makedirs(OUT, exist_ok=True)
-    open(os.path.join(OUT, f"{name}.md"), "w").write("\n".join(md) + "\n")
-    json.dump(dict(summary=s, trades=trades, source=source, since=since, candles=len(rows)),
-              open(os.path.join(OUT, f"{name}.json"), "w"), indent=1)
+    tag = name if RR == 2 else f"{name}_rr{RR:g}"
+    md[0] = md[0].replace("backtest,", f"backtest (1:{RR:g}),")
+    md[2] = md[2].replace("target = 2 × risk", f"target = {RR:g} × risk")
+    open(os.path.join(OUT, f"{tag}.md"), "w").write("\n".join(md) + "\n")
+    json.dump(dict(rr=RR, summary=s, trades=trades, source=source, since=since, candles=len(rows)),
+              open(os.path.join(OUT, f"{tag}.json"), "w"), indent=1)
     print("\n".join(md[:5]))
 
 
