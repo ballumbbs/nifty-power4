@@ -1,4 +1,4 @@
-name: Silver Mini Power-4 alerts
+name: Silver Mini EMA 200 trend-line alerts
 
 on:
   # Starts (or restarts) the all-day loop. Pushing a change to the bot also starts it.
@@ -6,11 +6,11 @@ on:
     - cron: "35 3 * * 1-5"     # 09:05 IST, Mon-Fri (backup restart; GitHub may run it late)
   push:
     branches: [main]
-    paths: ["silver_loop.py", "silver_power4.py", ".github/workflows/silver-power4.yml"]
+    paths: ["silver_loop.py", "silver_power4.py", "ema200tl.py", ".github/workflows/silver-power4.yml"]
   workflow_dispatch:
     inputs:
       mode:
-        description: "loop = keep checking all session (normal), run = one check, test = Telegram test, demo = replay last day's alerts"
+        description: "loop = keep checking all session (normal), run = one check, test = Telegram test, demo = replay the last 5 signals"
         default: loop
         type: choice
         options: [loop, run, test, demo]
@@ -32,7 +32,7 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - name: Run Silver Power-4
+      - name: Run Silver EMA 200 trend line
         env:
           TELEGRAM_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}

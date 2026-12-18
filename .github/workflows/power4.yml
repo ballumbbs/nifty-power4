@@ -1,4 +1,4 @@
-name: Power-4 alerts
+name: Nifty EMA 200 trend-line alerts
 
 on:
   # Starts (or restarts) the all-day loop. Pushing a change to the bot also starts it.
@@ -6,14 +6,14 @@ on:
     - cron: "40 3 * * 1-5"     # 09:10 IST, Mon-Fri (backup restart; GitHub may run it late)
   push:
     branches: [main]
-    paths: ["loop.py", "power4.py", "fast3.py", ".github/workflows/power4.yml"]
+    paths: ["loop.py", "power4.py", "ema200tl.py", ".github/workflows/power4.yml"]
   workflow_dispatch:
     inputs:
       mode:
-        description: "loop = keep checking all session (normal), run = one check, test = Telegram test, demo = replay last day's alerts, fast3-backtest = compare Fast-3 vs Power-4 on the last 59 days (Yahoo max)"
+        description: "loop = keep checking all session (normal), run = one check, test = Telegram test, demo = replay the last 5 signals"
         default: loop
         type: choice
-        options: [loop, run, test, demo, fast3-backtest]
+        options: [loop, run, test, demo]
 
 permissions:
   contents: write
@@ -32,20 +32,18 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - name: Run Power-4
+      - name: Run Nifty EMA 200 trend line
         env:
           TELEGRAM_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
           P4_EXPIRY_WEEKDAY: ${{ vars.P4_EXPIRY_WEEKDAY || '1' }}
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          P4_START_BALANCE: ${{ vars.P4_START_BALANCE || '7500' }}
         run: |
           git config user.name "power4-bot"
           git config user.email "power4-bot@users.noreply.github.com"
           case "${{ github.event.inputs.mode || 'loop' }}" in
             test) python power4.py test ;;
             demo) python power4.py demo ;;
-            fast3-backtest) python fast3.py backtest 59d ;;
             run)  python power4.py && python -c "import loop; loop.save_status()" ;;
             *)    python loop.py ;;
           esac

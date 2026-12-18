@@ -1,16 +1,25 @@
-# Nifty Power-4 alerts (GitHub Actions + Telegram)
+# Nifty + Silver Mini: EMA 200 + trend-line alerts (GitHub Actions + Telegram)
 
-Checks Nifty 50 every 5 minutes during market hours on GitHub's servers — your computer can be off.
-When all four Power-4 conditions line up on a closed 15-minute candle, it sends a Telegram message
-to your phone (for example: "🟢 POWER-4: BUY NIFTY 25,850 CE (ATM) · Stop 25,814 · Target 25,958"),
-and updates a status website on GitHub Pages.
+Since 18 Dec 2026 both bots use **one setup only** (Power-4 and Fast-3 were removed):
 
-**Rules:** close > EMA 20 > EMA 50 · RSI 14 between 55 and 70 and rising · NIFTYBEES above its VWAP ·
-close above the 9:15 candle's high (puts: the mirror image). Entries 9:30 AM – 2:30 PM (1 PM on expiry day).
-Stop 1 × ATR(14), target 2 × ATR, exit at 3:15 PM. One losing trade ends the day.
+**15-minute candles + EMA 200 + a trend line drawn through at least 2 swing points**
+- 🟢 **BUY CALL** — the candle closes **above EMA 200** and closes above a **falling** trend line
+  (2+ lower swing highs: the pullback in an uptrend breaks out).
+- 🔴 **BUY PUT** — the candle closes **below EMA 200** and closes below a **rising** trend line
+  (2+ higher swing lows: the bounce in a downtrend breaks down).
 
-Data comes from Yahoo Finance (Nifty 50 `^NSEI`, and `NIFTYBEES.NS` for VWAP because the index has no volume).
-It can differ slightly from the Groww futures chart. Not financial advice — paper-trade first.
+A swing high/low is the highest high / lowest low of 7 candles (3 each side). A line counts only if no candle
+broke it between its points and no candle closed through it before the breakout. Each line gives one alert.
+Alerts only — the message suggests a stop (the pullback low / bounce high) but the bot doesn't track exits.
+The logic is in `ema200tl.py`.
+
+| Bot | Data | Alert hours | Page |
+|---|---|---|---|
+| Nifty (`power4.py`) | Yahoo `^NSEI`, 59 days of 15-min candles | 9:30 AM – 3:00 PM | `/` |
+| Silver Mini (`silver_power4.py`) | COMEX `SI=F` × `USDINR=X` → ≈ ₹/kg, MCX hours only (9 AM – 11:30 PM) | 9:15 AM – 11:00 PM | `/silver/` |
+
+Data can differ a little from the Groww chart (Nifty index vs futures; silver is estimated). Check the chart before
+entering. Not financial advice — paper-trade first.
 
 ## Setup (about 15 minutes)
 
@@ -51,49 +60,14 @@ Run it again with mode `run` to fill the website with the latest data.
 - GitHub pauses scheduled workflows in repos with no activity for 60 days; the bot's own status
   commits normally keep it active, but re-enable it from the Actions tab if it ever stops.
 
----
+## Silver Mini notes
 
-# MCX Silver Mini Power-4 (second bot in this repo)
+Yahoo has no MCX prices, so the bot builds a rupee silver price from COMEX silver × USD/INR × 32.15 oz/kg × a
+calibration factor (1.186, set 3 Dec 2026). If the "Silver Mini ≈" price drifts from Groww, set the repo variable
+`SP4_MCX_FACTOR` to: current factor × Groww Silver Mini price ÷ the bot's price. Files: `silver_power4.py`,
+`silver_loop.py`, `.github/workflows/silver-power4.yml`, `docs/silver/`.
 
-Same Power-4 rules, applied to silver during MCX hours. Uses the **same Telegram bot and secrets** — nothing new to set up.
-
-**Rules (15-min):** close > EMA 20 > EMA 50 · RSI 14 between 55 and 70 and rising · price above today's VWAP ·
-close above the 9:00 AM candle's high (puts: mirror image). Entries 9:15 AM – 10:30 PM, stop 1 × ATR(14),
-target 2 × ATR, exit by 11:15 PM. One losing trade ends the day.
-
-**Data:** Yahoo has no MCX prices, so the bot builds a rupee silver price from COMEX silver futures (`SI=F`, with its own
-volume for VWAP) × USD/INR (`USDINR=X`) × 32.15 oz/kg. MCX Silver Mini moves with this closely, but the rupee level is
-a little different (import duty, contract month). That's why alerts give stop and target as **₹ per kg from your entry
-price on Groww**, and tell you to buy the ATM strike nearest to the Silver Mini futures price.
-
-The bot multiplies by a calibration factor (1.186, set on 3 Dec 2026 from the Silver Mini Feb future) so its ₹ numbers
-match Groww. If they drift apart, set the repo variable `SP4_MCX_FACTOR` (Settings → Secrets and variables → Actions →
-Variables) to: current factor × Groww Silver Mini price ÷ the bot's "Silver Mini ≈" price.
-
-- Files: `silver_power4.py`, `silver_loop.py`, `.github/workflows/silver-power4.yml`, `docs/silver/`
-- Website: `https://<your-username>.github.io/<repo-name>/silver/`
-- Test: Actions → **Silver Mini Power-4 alerts** → Run workflow → `test` (or `demo` to replay the last day)
-- Doesn't know MCX holidays; on those days it simply sends nothing useful — check the chart before entering.
-
----
-
-# FAST-3 (5-minute, runs alongside Power-4)
-
-A faster setup for catching the move early. It runs inside the same 5-minute check as Power-4 and uses the
-**same Telegram bot** — nothing new to set up. Messages start with ⚡ FAST-3.
-
-**Rules (closed 5-min candle):**
-1. **Trigger:** Nifty closes through a key level it was on the other side of one candle earlier — opening-range
-   high/low (9:15–9:30), previous day high/low, or a round 100 — or NIFTYBEES crosses its VWAP.
-2. **Volume:** NIFTYBEES volume ≥ 2× its average at the same time of day over the last 5 sessions.
-3. **VWAP:** NIFTYBEES on the trade's side of VWAP.
-- **Filter:** Nifty close on the trade's side of EMA 9, and the candle closes in that direction.
-
-Entries 9:30–11:30 AM and 1:30–2:30 PM (lunch skipped; none after 1 PM on expiry day). Stop 1.5 × ATR, target
-3 × ATR (1:2), exit 3:15 PM. Max 3 trades a day; 2 losses end the day.
-
-**Comparison:** every closed Fast-3 and Power-4 trade is logged (in `docs/status.json` → `fast3`). Every Friday after
-3:20 PM the bot sends a scorecard. To test on past data any time: **Actions → Power-4 alerts → Run workflow →
-`fast3-backtest`** (last 59 days — the most Yahoo keeps for 5-min data — result in Telegram and in the run log).
-
-Optional variable: `F3_VOL_X` (default `2.0`) — the volume multiple needed.
+## Good to know
+- Actions → run a workflow with mode `test` (Telegram check) or `demo` (replays the last 5 signals).
+- GitHub can start runs late when busy, so alerts can arrive a few minutes late.
+- The bots don't know NSE/MCX holidays; they just find no new candles.
