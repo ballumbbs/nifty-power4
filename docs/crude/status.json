@@ -1,13 +1,13 @@
 {
  "mode": "ema200tl",
  "commodity": "crude",
- "updated": "2026-12-18 19:45 IST",
+ "updated": "2026-12-18 19:50 IST",
  "snapshot": {
   "t": 1797602400,
   "day": "2026-12-18",
   "hm": "19:30",
-  "close": 7531.3,
-  "ema200": 7373.3,
+  "close": 7518.3,
+  "ema200": 7373.2,
   "side": "ABOVE",
   "in_window": true,
   "line": null
