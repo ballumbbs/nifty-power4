@@ -1,19 +1,19 @@
 {
  "mode": "ema200tl",
  "commodity": "gold",
- "updated": "2026-12-18 18:55 IST",
+ "updated": "2026-12-18 19:00 IST",
  "snapshot": {
-  "t": 1797598800,
+  "t": 1797599700,
   "day": "2026-12-18",
-  "hm": "18:30",
-  "close": 125618.8,
-  "ema200": 126244.1,
+  "hm": "18:45",
+  "close": 125458.1,
+  "ema200": 126236.3,
   "side": "BELOW",
   "in_window": true,
   "line": {
    "kind": "RISING",
    "touches": 2,
-   "now": 125361.8,
+   "now": 125379.5,
    "p1": {
     "day": "2026-12-18",
     "hm": "15:45",
