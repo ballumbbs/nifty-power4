@@ -2,30 +2,16 @@
  "mode": "ema200tl",
  "coin": "eth",
  "source": "CoinDCX",
- "updated": "2026-12-18 16:13 IST",
+ "updated": "2026-12-18 16:15 IST",
  "snapshot": {
-  "t": 1797588900,
+  "t": 1797589800,
   "day": "2026-12-18",
-  "hm": "15:45",
-  "close": 1425.5,
-  "ema200": 1425.5,
-  "side": "BELOW",
+  "hm": "16:00",
+  "close": 1433.6,
+  "ema200": 1425.6,
+  "side": "ABOVE",
   "in_window": true,
-  "line": {
-   "kind": "RISING",
-   "touches": 2,
-   "now": 1421.3,
-   "p1": {
-    "day": "2026-12-17",
-    "hm": "14:15",
-    "v": 1400.9
-   },
-   "p2": {
-    "day": "2026-12-18",
-    "hm": "08:00",
-    "v": 1415.1
-   }
-  }
+  "line": null
  },
  "events": [],
  "sent_ids": [
