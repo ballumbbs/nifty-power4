@@ -1,0 +1,30 @@
+{
+ "updated": "2026-12-18 20:57 IST",
+ "source": "Binance BTCUSDT archive (data.binance.vision)",
+ "data_from": "2026-02-01",
+ "data_to": "2026-12-18",
+ "split": "2026-09-13",
+ "candles": 460800,
+ "setups": 100646,
+ "rules": {
+  "horizon_min": 60,
+  "rr": "1:1",
+  "fee": 0.001,
+  "min_win": 0.75,
+  "min_train_n": 100,
+  "min_test_n": 30
+ },
+ "baseline": {
+  "FVG|any|any|any|any": {
+   "n": 87919,
+   "win": 0.478,
+   "avgR": -21.162
+  },
+  "SWEEP|any|any|any|any": {
+   "n": 12727,
+   "win": 0.506,
+   "avgR": -2.709
+  }
+ },
+ "approved": []
+}
