@@ -1,19 +1,19 @@
 {
  "mode": "ema200tl",
  "commodity": "silver",
- "updated": "2026-12-18 21:10 IST",
+ "updated": "2026-12-18 21:15 IST",
  "snapshot": {
-  "t": 1797606900,
+  "t": 1797607800,
   "day": "2026-12-18",
-  "hm": "20:45",
-  "close": 150009.1,
-  "ema200": 151173.2,
+  "hm": "21:00",
+  "close": 149956.3,
+  "ema200": 151161.1,
   "side": "BELOW",
   "in_window": true,
   "line": {
    "kind": "RISING",
    "touches": 2,
-   "now": 149099.7,
+   "now": 149129.0,
    "p1": {
     "day": "2026-12-16",
     "hm": "22:00",
