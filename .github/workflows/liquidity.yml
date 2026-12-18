@@ -1,4 +1,4 @@
-name: BTC liquidity model (FVG + stop sweeps)
+name: BTC 15-min FVG alerts (1-min model off)
 
 on:
   # Backtest runs when the model changes; the live loop starts after it and chains itself every ~6 h.
@@ -7,7 +7,6 @@ on:
     paths: ["liquidity.py", ".github/workflows/liquidity.yml"]
   schedule:
     - cron: "20 */6 * * *"      # backup restart of the live loop
-    - cron: "10 20 * * 0"       # Monday 01:40 IST: refresh the backtest weekly
   workflow_dispatch:
     inputs:
       mode:
@@ -24,7 +23,7 @@ permissions:
   actions: write
 
 concurrency:
-  group: liquidity-${{ github.event.inputs.mode || (github.event_name == 'push' && 'backtest') || (github.event.schedule == '10 20 * * 0' && 'backtest') || 'loop' }}
+  group: liquidity-${{ github.event.inputs.mode || (github.event_name == 'push' && 'restart') || 'loop' }}
   cancel-in-progress: false
 
 jobs:
@@ -42,11 +41,15 @@ jobs:
           TELEGRAM_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          MODE: ${{ github.event.inputs.mode || (github.event_name == 'push' && 'backtest') || (github.event.schedule == '10 20 * * 0' && 'backtest') || 'loop' }}
+          MODE: ${{ github.event.inputs.mode || (github.event_name == 'push' && 'restart') || 'loop' }}
         run: |
           git config user.name "liquidity-bot"
           git config user.email "power4-bot@users.noreply.github.com"
-          if [ "$MODE" = "backtest" ]; then
+          if [ "$MODE" = "restart" ]; then
+            curl -s -X POST -H "Authorization: Bearer $GITHUB_TOKEN" -H "Accept: application/vnd.github+json" \
+              "https://api.github.com/repos/${{ github.repository }}/actions/workflows/liquidity.yml/dispatches" \
+              -d '{"ref":"main","inputs":{"mode":"loop"}}'
+          elif [ "$MODE" = "backtest" ]; then
             python liquidity.py backtest "${{ github.event.inputs.months || '9' }}"
             git add backtests/liquidity_btc.json backtests/liquidity_btc.md
             git commit -q -m "Liquidity backtest" || true

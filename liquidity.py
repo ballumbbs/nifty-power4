@@ -388,7 +388,7 @@ def loop():
                  "Backtest May 2024-Dec 2026: ~44% wins at 1:2, ~+0.2 R per trade after fees. Not financial advice.")
         v2["announced"] = True
     model = json.load(open(MODEL)) if os.path.exists(MODEL) else {"approved": []}
-    if state.get("announced") != model.get("updated"):
+    if False:                                            # 1-minute model announcement disabled
         n = len(model.get("approved", []))
         telegram("🔄 BTC LIQUIDITY model ON (FVG + stop sweeps, 1-min candles, checked every minute).\n"
                  + (f"{n} condition groups passed ≥75% wins in backtest; alerts only for those." if n else
@@ -404,7 +404,7 @@ def loop():
             print("v2 check failed:", e, file=sys.stderr)
         try:
             subprocess.run(["git", "pull", "--rebase", "-q", "origin", "main"], cwd=HERE, capture_output=True)
-            state = check(state)
+            # 1-minute model switched OFF on 18 Dec 2026 (user's request); only the 15-min FVG rule runs.
         except Exception as e:
             print("check failed:", e, file=sys.stderr)
         after = len(state.get("alerts", [])) + len(v2.get("history", [])) + len(v2.get("open", {})) + len(v2.get("pending", {}))
