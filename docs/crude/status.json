@@ -1,13 +1,13 @@
 {
  "mode": "ema200tl",
  "commodity": "crude",
- "updated": "2026-12-18 18:20 IST",
+ "updated": "2026-12-18 18:25 IST",
  "snapshot": {
   "t": 1797597000,
   "day": "2026-12-18",
   "hm": "18:00",
-  "close": 7462.5,
-  "ema200": 7366.0,
+  "close": 7466.2,
+  "ema200": 7366.1,
   "side": "ABOVE",
   "in_window": true,
   "line": {
@@ -80,8 +80,8 @@
    "hm": "18:00",
    "kind": "ENTRY",
    "side": "CALL",
-   "price": 7462.5,
-   "ema200": 7366.0,
+   "price": 7466.2,
+   "ema200": 7366.1,
    "line": 7461.1,
    "touches": 2,
    "stop": 7422.5,
