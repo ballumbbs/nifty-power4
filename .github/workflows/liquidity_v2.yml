@@ -1,0 +1,33 @@
+name: BTC liquidity v2 backtest (15-min, 1:2)
+
+on:
+  push:
+    branches: [main]
+    paths: ["liquidity_v2.py", ".github/workflows/liquidity_v2.yml"]
+  workflow_dispatch:
+    inputs:
+      months:
+        description: "Months of 15-min history"
+        default: "30"
+
+permissions:
+  contents: write
+
+jobs:
+  backtest:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -q numpy
+      - name: Backtest
+        run: |
+          python liquidity_v2.py "${{ github.event.inputs.months || '30' }}"
+          git config user.name "liquidity-bot"
+          git config user.email "power4-bot@users.noreply.github.com"
+          git add backtests/liquidity_v2_btc.json backtests/liquidity_v2_btc.md
+          git commit -q -m "Liquidity v2 backtest" || exit 0
+          for i in 1 2 3; do git pull --rebase -q origin main && git push -q origin HEAD:main && break; sleep 5; done
