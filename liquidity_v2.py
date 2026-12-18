@@ -111,7 +111,7 @@ def events(d):
         if r is None: return
         out.append(dict(t=int(t[j]), kind=kind, dir=dr, entry=round(float(entry), 2), stop=round(float(stop), 2),
                         target=round(float(r[2]), 2), win=int(r[0]), r=float(r[1]),
-                        f=dict(kind=kind, level=level, trend="with-1h-trend" if (c[j] > e800[j]) == (dr > 0) else "against-1h-trend",
+                        f=dict(kind=kind, level=level, trend="with-1h-trend" if (c[j - 1] > e800[j - 1]) == (dr > 0) else "against-1h-trend",
                                session=session(t[j]), vol=vbin(volr), stop=rbin(abs(entry - stop) / entry * 100))))
     # ---- FVG continuation
     busy = {1: -1, -1: -1}
