@@ -12,13 +12,37 @@
    "vol": "vol<2x",
    "size": "medium",
    "session": "us"
+  },
+  {
+   "id": "FVG-1-1797607680",
+   "kind": "FVG",
+   "dir": 1,
+   "t": 1797607680,
+   "entry": 45134.42,
+   "approved": false,
+   "trend": "with-trend",
+   "vol": "vol<2x",
+   "size": "small",
+   "session": "us"
+  },
+  {
+   "id": "FVG-1-1797608400",
+   "kind": "FVG",
+   "dir": 1,
+   "t": 1797608400,
+   "entry": 44835.31,
+   "approved": false,
+   "trend": "with-trend",
+   "vol": "vol4x+",
+   "size": "medium",
+   "session": "us"
   }
  ],
  "sent": [],
  "alerts": [],
- "price": 45308.2,
+ "price": 44908.48,
  "source": "CoinDCX B-BTC_USDT",
  "approved_groups": 0,
  "model_updated": "2026-12-18 20:57 IST",
- "updated": "2026-12-18 20:57:19 IST"
+ "updated": "2026-12-18 21:13:05 IST"
 }
