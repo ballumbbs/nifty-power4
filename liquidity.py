@@ -350,12 +350,15 @@ def load_state():
     try: return json.load(open(STATUS))
     except Exception: return {}
 
-def save_state(state, push):
+def save_state(state, push, v2=None):
     os.makedirs(os.path.dirname(STATUS), exist_ok=True)
     json.dump(state, open(STATUS, "w"), indent=1)
+    if v2 is not None:
+        import liquidity_v2
+        json.dump(v2, open(liquidity_v2.LIVE_STATE, "w"), indent=1)
     if not push: return
     g = lambda *a: subprocess.run(["git", *a], cwd=HERE, capture_output=True, text=True)
-    g("add", STATUS)
+    g("add", STATUS, os.path.join(HERE, "docs", "liquidity", "v2.json"))
     if g("diff", "--cached", "--quiet").returncode != 0:
         g("commit", "-q", "-m", "Liquidity status")
         for _ in range(3):
@@ -373,8 +376,17 @@ def dispatch_next():
     except Exception as e: print("dispatch failed:", e, file=sys.stderr)
 
 def loop():
+    import liquidity_v2
     start, last_push = time.time(), 0
     state = load_state()
+    try: v2 = json.load(open(liquidity_v2.LIVE_STATE))
+    except Exception: v2 = {}
+    if not v2.get("announced"):
+        telegram("🔄 BTC 15-min FVG alerts ON (same rule as the TradingView indicator).\n"
+                 "A big candle on 3x+ volume leaves a gap -> you get the limit price, stop and 1:2 target.\n"
+                 "When price pulls back into the gap (with the 1h trend) you get a FILLED alert, then the result.\n"
+                 "Backtest May 2024-Dec 2026: ~44% wins at 1:2, ~+0.2 R per trade after fees. Not financial advice.")
+        v2["announced"] = True
     model = json.load(open(MODEL)) if os.path.exists(MODEL) else {"approved": []}
     if state.get("announced") != model.get("updated"):
         n = len(model.get("approved", []))
@@ -384,17 +396,22 @@ def loop():
                     "See backtests/liquidity_btc.md."))
         state["announced"] = model.get("updated")
     while time.time() - start < 5 * 3600 + 40 * 60:
-        before = len(state.get("alerts", []))
+        before = len(state.get("alerts", [])) + len(v2.get("history", [])) + len(v2.get("open", {})) + len(v2.get("pending", {}))
+        try:
+            sent_v2 = []
+            v2 = liquidity_v2.live_step(v2, lambda m: (telegram(m), sent_v2.append(1)))
+        except Exception as e:
+            print("v2 check failed:", e, file=sys.stderr)
         try:
             subprocess.run(["git", "pull", "--rebase", "-q", "origin", "main"], cwd=HERE, capture_output=True)
             state = check(state)
         except Exception as e:
             print("check failed:", e, file=sys.stderr)
-        alerted = len(state.get("alerts", [])) != before
-        if alerted or time.time() - last_push > 15 * 60:
-            save_state(state, True); last_push = time.time()
+        after = len(state.get("alerts", [])) + len(v2.get("history", [])) + len(v2.get("open", {})) + len(v2.get("pending", {}))
+        if after != before or time.time() - last_push > 15 * 60:
+            save_state(state, True, v2); last_push = time.time()
         time.sleep(max(1, 65 - time.time() % 60))         # ~5 s after each new minute
-    save_state(state, True)
+    save_state(state, True, v2)
     dispatch_next()
 
 if __name__ == "__main__":
@@ -405,5 +422,8 @@ if __name__ == "__main__":
         telegram("✅ BTC liquidity bot is connected.")
     elif mode == "loop":
         loop()
+    elif mode == "v2":
+        import liquidity_v2
+        print(json.dumps(liquidity_v2.live_step({}, print), indent=1)[:1500])
     else:
         save_state(check(load_state()), False)

@@ -225,3 +225,124 @@ def main(months):
 
 if __name__ == "__main__":
     main(int(sys.argv[1]) if len(sys.argv) > 1 else 30)
+
+
+# ====================================================================== LIVE (Telegram)
+# Same rule as the TradingView indicator: FVG continuation, displacement volume >= 3x, with the 1h trend
+# (15m EMA 800), 1:2. Called every minute by liquidity.py's loop. Uses CoinDCX B-BTC_USDT 15-min candles.
+import time
+LIVE_VOL = 3.0
+LIVE_STATE = os.path.join(HERE, "docs", "liquidity", "v2.json")
+
+def coindcx_15m():
+    rows, end = {}, int(time.time() * 1000)
+    for _ in range(2):                                   # 2 x 1000 candles so EMA 800 is warmed up
+        url = f"https://public.coindcx.com/market_data/candles?pair=B-BTC_USDT&interval=15m&limit=1000&endTime={end}"
+        data = json.loads(_get(url))
+        if not data: break
+        for x in data:
+            t = int(x["time"]) // 1000
+            rows[t] = (t, float(x["open"]), float(x["high"]), float(x["low"]), float(x["close"]), float(x.get("volume") or 0))
+        end = min(int(x["time"]) for x in data) - 1
+    return sorted(rows.values())
+
+def _usd(x): return f"${x:,.0f}"
+def _hm(t): return dt.datetime.fromtimestamp(int(t), IST).strftime("%H:%M")
+
+def live_step(state, send):
+    rows = coindcx_15m()
+    now = int(time.time())
+    closed = [r for r in rows if r[0] + 900 <= now]
+    forming = [r for r in rows if r[0] + 900 > now][-1:]
+    if len(closed) < 900: raise RuntimeError(f"only {len(closed)} 15-min candles")
+    a = np.array(closed, dtype=float)
+    t = a[:, 0].astype(np.int64); o, h, l, c, v = a[:, 1], a[:, 2], a[:, 3], a[:, 4], a[:, 5]
+    n = len(c)
+    tr = np.concatenate([[h[0] - l[0]], np.maximum(h[1:], c[:-1]) - np.minimum(l[1:], c[:-1])])
+    atr = prev_mean(tr, 14); vav = prev_mean(v, 20); e800 = ema(c, 800)
+    idx = {int(t[i]): i for i in range(n)}
+    pend = state.setdefault("pending", {}); opn = state.setdefault("open", {})
+    score = state.setdefault("score", dict(targets=0, stops=0, time_exits=0, R=0.0))
+    seen = state.setdefault("gaps", [])
+    hist = state.setdefault("history", [])
+
+    def candles_after(t0, t_max=None):
+        """closed candles after t0 (and up to t_max), then the forming one (flag True = still forming)."""
+        out = [(int(r[0]), r[1], r[2], r[3], r[4], False) for r in closed if r[0] > t0 and (t_max is None or r[0] <= t_max)]
+        out += [(int(r[0]), r[1], r[2], r[3], r[4], True) for r in forming if r[0] > t0 and (t_max is None or r[0] <= t_max)]
+        return out
+
+    def close_trade(key, tr_, result, r, price):
+        score["R"] = round(float(score["R"] + r), 2)
+        score[{"TARGET": "targets", "STOP": "stops", "TIME": "time_exits"}[result]] += 1
+        up = tr_["dir"] > 0
+        icon = {"TARGET": "✅", "STOP": "❌", "TIME": "⏱"}[result]
+        send(f'{icon} BTC FVG {"BUY" if up else "SELL"} from {_usd(tr_["entry"])} closed: {result} at {_usd(price)} ({r:+.2f} R)\n'
+             f'Score since start: {score["targets"]} targets / {score["stops"]} stops / {score["time_exits"]} time exits, {score["R"]:+.1f} R')
+        hist.append(dict(tr_, result=result, R=round(float(r), 2), closed=dt.datetime.now(IST).strftime("%Y-%m-%d %H:%M")))
+        opn.pop(key, None)
+
+    # ---- 1. manage open trades
+    for key, tr_ in list(opn.items()):
+        dr, risk = tr_["dir"], abs(tr_["entry"] - tr_["stop"])
+        for (tk, ok, hk, lk, ck, live) in candles_after(tr_["last_t"]):
+            hit_s = lk <= tr_["stop"] if dr > 0 else hk >= tr_["stop"]
+            hit_t = hk >= tr_["target"] if dr > 0 else lk <= tr_["target"]
+            if hit_s: close_trade(key, tr_, "STOP", -1.0, tr_["stop"]); break
+            if hit_t: close_trade(key, tr_, "TARGET", RR, tr_["target"]); break
+            if live: break
+            tr_["last_t"] = tk
+            if (tk - tr_["entry_t"]) // 900 >= HOLD:
+                close_trade(key, tr_, "TIME", (ck - tr_["entry"]) * dr / risk, ck); break
+
+    # ---- 2. pullback fills of pending gaps
+    for key, p in list(pend.items()):
+        dr = p["dir"]
+        for (tk, ok, hk, lk, ck, live) in candles_after(p["gap_t"], p["expiry_t"]):
+            touched = lk <= p["edge"] if dr > 0 else hk >= p["edge"]
+            if not touched: continue
+            entry = min(p["edge"], ok) if dr > 0 else max(p["edge"], ok)
+            j = idx.get(tk, n)                             # candle before the fill candle
+            trend_ok = (c[j - 1] > e800[j - 1]) == (dr > 0)
+            if trend_ok and (entry - p["stop"]) * dr > 0 and key not in opn:
+                risk = abs(entry - p["stop"]); tgt = entry + dr * RR * risk
+                tr_ = dict(dir=dr, entry=round(entry, 2), stop=round(p["stop"], 2), target=round(tgt, 2),
+                           entry_t=tk, last_t=tk - 1, opened=dt.datetime.fromtimestamp(tk, IST).strftime("%Y-%m-%d %H:%M"))
+                opn[key] = tr_
+                if now - tk < 3600:
+                    up = dr > 0
+                    send(f'{"🟢" if up else "🔴"} BTC FVG {"BUY" if up else "SELL"} FILLED at {_usd(entry)} (pullback into the gap from the {_hm(p["gap_t"] - 900)} candle)\n'
+                         f'Stop {_usd(p["stop"])} · Target {_usd(tgt)} (1:2) · max 12 h\n'
+                         f'{"Above" if up else "Below"} the 1h trend. Backtest: ~44% wins at 1:2, ~+0.2 R/trade after fees. Not financial advice.')
+                # fill candle hits the stop too -> loss right away
+                if (lk <= p["stop"]) if dr > 0 else (hk >= p["stop"]):
+                    close_trade(key, tr_, "STOP", -1.0, p["stop"])
+                else:
+                    tr_["last_t"] = tk if not live else tk - 1
+            pend.pop(key, None); break
+        else:
+            if now > p["expiry_t"] + 900: pend.pop(key, None)
+
+    # ---- 3. new gaps on the last few closed candles
+    for i in range(max(820, n - 3), n):
+        if not (np.isfinite(atr[i]) and vav[i - 1] > 0): continue
+        for dr in (1, -1):
+            key = str(dr)
+            gid = f"{dr}-{int(t[i])}"
+            if gid in seen: continue
+            is_gap = (l[i] > h[i - 2] and c[i - 1] > o[i - 1]) if dr > 0 else (h[i] < l[i - 2] and c[i - 1] < o[i - 1])
+            if not is_gap or v[i - 1] < LIVE_VOL * vav[i - 1]: continue
+            seen.append(gid)
+            if key in pend or key in opn: continue
+            edge = l[i] if dr > 0 else h[i]
+            stop = (l[i - 1] - 0.1 * atr[i]) if dr > 0 else (h[i - 1] + 0.1 * atr[i])
+            pend[key] = dict(dir=dr, edge=round(float(edge), 2), stop=round(float(stop), 2), gap_t=int(t[i]),
+                             expiry_t=int(t[i]) + FILL_WAIT * 900)
+            if (c[i] > e800[i]) == (dr > 0) and now - int(t[i]) < 3600:
+                up = dr > 0; tgt = edge + dr * RR * abs(edge - stop)
+                send(f'{"🟢" if up else "🔴"} BTC liquidity gap: {"UP" if up else "DOWN"} move on {v[i-1]/vav[i-1]:.1f}x volume ({_hm(t[i-1])} candle)\n'
+                     f'{"Buy" if up else "Sell"} limit {_usd(edge)} · stop {_usd(stop)} · target {_usd(tgt)} (1:2)\n'
+                     f'Valid until {_hm(t[i] + FILL_WAIT * 900 + 900)} IST. I will message again if it fills.')
+    state.update(gaps=seen[-200:], history=hist[-100:], price=float(forming[0][4] if forming else c[-1]),
+                 ema800=round(float(e800[-1]), 2), updated=dt.datetime.now(IST).strftime("%Y-%m-%d %H:%M:%S IST"))
+    return state
