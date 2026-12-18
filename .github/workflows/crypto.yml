@@ -1,0 +1,48 @@
+name: Crypto BTC ETH EMA 200 trend-line alerts
+
+on:
+  # Starts (or restarts) the all-day loop. Pushing a change to the bot also starts it.
+  schedule:
+    - cron: "0 */6 * * *"      # backup restart every 6 hours (the loop normally chains itself)
+  push:
+    branches: [main]
+    paths: ["crypto_loop.py", "crypto_bot.py", "ema200tl.py", ".github/workflows/crypto.yml"]
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "loop = keep checking all session (normal), run = one check, test = Telegram test, demo = replay the last 5 signals"
+        default: loop
+        type: choice
+        options: [loop, run, test, demo]
+
+permissions:
+  contents: write
+  actions: write
+
+concurrency:
+  group: crypto-${{ github.event.inputs.mode || 'loop' }}
+  cancel-in-progress: false
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 355
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Run crypto EMA 200 trend line
+        env:
+          TELEGRAM_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          git config user.name "crypto-bot"
+          git config user.email "power4-bot@users.noreply.github.com"
+          case "${{ github.event.inputs.mode || 'loop' }}" in
+            test) python crypto_bot.py test ;;
+            demo) python crypto_bot.py demo ;;
+            run)  python crypto_bot.py && python -c "import crypto_loop; crypto_loop.save_status()" ;;
+            *)    python crypto_loop.py ;;
+          esac

@@ -1,4 +1,4 @@
-# Nifty + MCX (Silver Mini, Gold, Crude Oil): EMA 200 + trend-line alerts (GitHub Actions + Telegram)
+# Nifty + MCX (Silver Mini, Gold, Crude Oil) + Crypto (BTC, ETH): EMA 200 + trend-line alerts (GitHub Actions + Telegram)
 
 Since 18 Dec 2026 every bot uses **one setup only** (Power-4 and Fast-3 were removed):
 
@@ -19,6 +19,7 @@ The logic is in `ema200tl.py`.
 | Silver Mini (`silver_power4.py`) | COMEX `SI=F` × `USDINR=X` → ≈ ₹/kg, MCX hours only (9 AM – 11:30 PM) | 9:15 AM – 11:00 PM | `/silver/` |
 | Gold (same file) | COMEX `GC=F` × `USDINR=X` → ≈ ₹/10 g | 9:15 AM – 11:00 PM | `/gold/` |
 | Crude Oil (same file) | NYMEX `CL=F` × `USDINR=X` → ≈ ₹/barrel | 9:15 AM – 11:00 PM | `/crude/` |
+| Bitcoin, Ethereum (`crypto_bot.py`) | CoinDCX public candles `B-BTC_USDT`, `B-ETH_USDT` (Yahoo backup) | 24/7 | `/btc/`, `/eth/` |
 
 Data can differ a little from the Groww chart (Nifty index vs futures; silver is estimated). Check the chart before
 entering. Not financial advice — paper-trade first.
@@ -55,6 +56,12 @@ Your site will be at `https://<your-username>.github.io/<repo-name>/`.
 You should get "✅ Power-4 bot is connected" on Telegram within a minute.
 Run it again with mode `run` to fill the website with the latest data.
 
+## Crypto notes
+
+`crypto_bot.py` reads CoinDCX's public 15-min candles (no API key, last 1,000 candles ≈ 10 days) and runs 24/7 in its
+own workflow (`.github/workflows/crypto.yml`, loop in `crypto_loop.py`). Alerts say BUY/LONG or SELL/SHORT; on
+CoinDCX Go (spot) a SELL means exit what you hold — shorting needs futures. To add a coin, add a line to `COINS`.
+
 ## Good to know
 - GitHub's scheduled runs can start a few minutes late (sometimes 10–15+) when GitHub is busy,
   so alerts can arrive late. Check the chart before entering.
@@ -70,6 +77,12 @@ set its repo variable to: current factor × Groww futures price ÷ the bot's pri
 `SP4_MCX_FACTOR` (silver), `MCX_FACTOR_GOLD`, `MCX_FACTOR_CRUDE`.
 All three run in one workflow (`.github/workflows/silver-power4.yml`, loop in `silver_loop.py`); pages in `docs/<name>/`.
 
+## Crypto notes
+
+`crypto_bot.py` reads CoinDCX's public 15-min candles (no API key, last 1,000 candles ≈ 10 days) and runs 24/7 in its
+own workflow (`.github/workflows/crypto.yml`, loop in `crypto_loop.py`). Alerts say BUY/LONG or SELL/SHORT; on
+CoinDCX Go (spot) a SELL means exit what you hold — shorting needs futures. To add a coin, add a line to `COINS`.
+
 ## Good to know
 - GitHub's scheduled runs can start a few minutes late (sometimes 10–15+) when GitHub is busy,
   so alerts can arrive late. Check the chart before entering.
@@ -83,6 +96,12 @@ Yahoo has no MCX prices, so the bot builds a rupee silver price from COMEX silve
 calibration factor (1.186, set 3 Dec 2026). If the "Silver Mini ≈" price drifts from Groww, set the repo variable
 `SP4_MCX_FACTOR` to: current factor × Groww Silver Mini price ÷ the bot's price. Files: `silver_power4.py`,
 `silver_loop.py`, `.github/workflows/silver-power4.yml`, `docs/silver/`.
+
+## Crypto notes
+
+`crypto_bot.py` reads CoinDCX's public 15-min candles (no API key, last 1,000 candles ≈ 10 days) and runs 24/7 in its
+own workflow (`.github/workflows/crypto.yml`, loop in `crypto_loop.py`). Alerts say BUY/LONG or SELL/SHORT; on
+CoinDCX Go (spot) a SELL means exit what you hold — shorting needs futures. To add a coin, add a line to `COINS`.
 
 ## Good to know
 - Actions → run a workflow with mode `test` (Telegram check) or `demo` (replays the last 5 signals).
