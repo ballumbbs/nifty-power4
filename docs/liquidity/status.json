@@ -36,13 +36,49 @@
    "vol": "vol4x+",
    "size": "medium",
    "session": "us"
+  },
+  {
+   "id": "FVG--1-1797608760",
+   "kind": "FVG",
+   "dir": -1,
+   "t": 1797608760,
+   "entry": 45005.93,
+   "approved": false,
+   "trend": "against-trend",
+   "vol": "vol2-4x",
+   "size": "small",
+   "session": "us"
+  },
+  {
+   "id": "FVG-1-1797609180",
+   "kind": "FVG",
+   "dir": 1,
+   "t": 1797609180,
+   "entry": 45057.84,
+   "approved": false,
+   "trend": "with-trend",
+   "vol": "vol<2x",
+   "size": "small",
+   "session": "us"
+  },
+  {
+   "id": "FVG--1-1797609420",
+   "kind": "FVG",
+   "dir": -1,
+   "t": 1797609420,
+   "entry": 45241.93,
+   "approved": false,
+   "trend": "against-trend",
+   "vol": "vol<2x",
+   "size": "small",
+   "session": "us"
   }
  ],
  "sent": [],
  "alerts": [],
- "price": 44908.48,
+ "price": 45276.91,
  "source": "CoinDCX B-BTC_USDT",
  "approved_groups": 0,
  "model_updated": "2026-12-18 20:57 IST",
- "updated": "2026-12-18 21:13:05 IST"
+ "updated": "2026-12-18 21:29:05 IST"
 }
