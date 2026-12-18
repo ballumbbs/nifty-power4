@@ -1,12 +1,12 @@
 {
  "mode": "ema200tl",
- "updated": "2026-12-18 15:45 IST",
+ "updated": "2026-12-18 15:50 IST",
  "snapshot": {
   "t": 1797588000,
   "day": "2026-12-18",
   "hm": "15:30",
-  "close": 150220.3,
-  "ema200": 151421.1,
+  "close": 150061.9,
+  "ema200": 151419.6,
   "side": "BELOW",
   "in_window": true,
   "line": null
